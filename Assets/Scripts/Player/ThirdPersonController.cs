@@ -1,0 +1,111 @@
+using UnityEngine;
+
+/// <summary>
+/// Camera-relative third-person movement: walk, sprint, crouch, aim (strafe facing the camera).
+/// </summary>
+[RequireComponent(typeof(CharacterController))]
+public class ThirdPersonController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] PlayerInputReader input;
+    [SerializeField] Transform cameraTransform;
+    [SerializeField] Animator animator; // optional: float "Speed", bool "Crouch", bool "Aim"
+
+    [Header("Speeds")]
+    [SerializeField] float walkSpeed = 3.5f;
+    [SerializeField] float sprintSpeed = 6f;
+    [SerializeField] float aimSpeed = 2.5f;
+    [SerializeField] float crouchSpeed = 1.8f;
+    [SerializeField] float acceleration = 12f;
+    [SerializeField] float rotationSpeed = 12f;
+
+    [Header("Crouch")]
+    [SerializeField] float standHeight = 1.8f;
+    [SerializeField] float crouchHeight = 1.1f;
+
+    [SerializeField] float gravity = -20f;
+
+    public bool IsSprinting { get; private set; }
+    public bool IsCrouching { get; private set; }
+    public bool IsAiming { get; private set; }
+    public float CurrentSpeed => horizontalVelocity.magnitude;
+
+    CharacterController cc;
+    Vector3 horizontalVelocity;
+    float verticalVelocity;
+
+    void Awake()
+    {
+        cc = GetComponent<CharacterController>();
+        if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        SetHeight(standHeight);
+    }
+
+    void OnEnable()  => input.CrouchPressed += ToggleCrouch;
+    void OnDisable() => input.CrouchPressed -= ToggleCrouch;
+
+    void Update()
+    {
+        Vector2 move = input.Move;
+        IsAiming = input.AimHeld;
+        IsSprinting = input.SprintHeld && !IsAiming && !IsCrouching && move.y > 0.1f;
+
+        // Camera-relative direction on the ground plane
+        Vector3 camForward = cameraTransform.forward; camForward.y = 0f; camForward.Normalize();
+        Vector3 camRight = cameraTransform.right;     camRight.y = 0f;   camRight.Normalize();
+        Vector3 moveDir = Vector3.ClampMagnitude(camForward * move.y + camRight * move.x, 1f);
+
+        float targetSpeed = IsCrouching ? crouchSpeed
+                          : IsAiming    ? aimSpeed
+                          : IsSprinting ? sprintSpeed
+                          : walkSpeed;
+
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, moveDir * targetSpeed, acceleration * Time.deltaTime);
+
+        // Rotation: face the camera while aiming, otherwise face the movement direction
+        Vector3 faceDir = IsAiming ? camForward : moveDir;
+        if (faceDir.sqrMagnitude > 0.01f)
+        {
+            Quaternion target = Quaternion.LookRotation(faceDir);
+            transform.rotation = Quaternion.Slerp(transform.rotation, target, rotationSpeed * Time.deltaTime);
+        }
+
+        // Gravity
+        if (cc.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        verticalVelocity += gravity * Time.deltaTime;
+
+        cc.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", CurrentSpeed);
+            animator.SetBool("Crouch", IsCrouching);
+            animator.SetBool("Aim", IsAiming);
+        }
+    }
+
+    void ToggleCrouch()
+    {
+        if (IsCrouching)
+        {
+            // Only stand up if there's room above
+            float castDist = standHeight - crouchHeight;
+            Vector3 top = transform.position + Vector3.up * (crouchHeight - cc.radius);
+            if (Physics.SphereCast(top, cc.radius * 0.95f, Vector3.up, out _, castDist, ~0, QueryTriggerInteraction.Ignore))
+                return;
+            IsCrouching = false;
+            SetHeight(standHeight);
+        }
+        else
+        {
+            IsCrouching = true;
+            SetHeight(crouchHeight);
+        }
+    }
+
+    void SetHeight(float h)
+    {
+        cc.height = h;
+        cc.center = new Vector3(0f, h * 0.5f, 0f);
+    }
+}

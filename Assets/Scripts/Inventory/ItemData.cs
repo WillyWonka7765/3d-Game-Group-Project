@@ -1,0 +1,39 @@
+using System;
+using UnityEngine;
+
+public enum ItemType { Ammo, Grenade, Medical, Battery, Valuable, Misc }
+
+/// <summary>
+/// One asset per item type. Create with: Right-click in Project > Create > Extraction > Item.
+/// </summary>
+[CreateAssetMenu(menuName = "Extraction/Item", fileName = "NewItem")]
+public class ItemData : ScriptableObject
+{
+    public string displayName = "New Item";
+    [TextArea] public string description;
+    public Sprite icon;
+    public ItemType type = ItemType.Misc;
+    [Min(1)] public int maxStack = 1;
+
+    [Tooltip("Currency value when sold/extracted.")]
+    public int value = 10;
+
+    [Tooltip("Medical: HP healed. Battery: seconds of flashlight added.")]
+    public float effectAmount;
+
+    [Tooltip("Prefab spawned when dropped. Needs a collider on the Interactable layer.")]
+    public GameObject worldPrefab;
+}
+
+[Serializable]
+public class ItemStack
+{
+    public ItemData item;
+    public int amount;
+
+    public ItemStack() { }
+    public ItemStack(ItemData item, int amount) { this.item = item; this.amount = amount; }
+
+    public bool IsEmpty => item == null || amount <= 0;
+    public void Clear() { item = null; amount = 0; }
+}
