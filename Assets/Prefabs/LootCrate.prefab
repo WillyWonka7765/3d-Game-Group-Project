@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1311890440203475417}
   - component: {fileID: 1357415091662441769}
   - component: {fileID: 5467546256760973614}
+  - component: {fileID: 1787690947208754909}
   m_Layer: 8
   m_Name: LootCrate
   m_TagString: Untagged
@@ -86,6 +87,21 @@ MonoBehaviour:
     maxAmount: 50
     chance: 0.4
   searchNoiseRadius: 0
+--- !u!114 &1787690947208754909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94980510048386712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b17df5d90bfc0084b93d3651315a8c14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrateLid
+  lid: {fileID: 4453632580416812329}
+  openAngle: 105
+  openTime: 0.7
 --- !u!1001 &5695777200167926694
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -151,6 +167,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 07c818b58fef9f74ca60688a11be0b8b, type: 3}
+--- !u!4 &4453632580416812329 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -953342466816307569, guid: 07c818b58fef9f74ca60688a11be0b8b, type: 3}
+  m_PrefabInstance: {fileID: 5695777200167926694}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5224683898092018765 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 07c818b58fef9f74ca60688a11be0b8b, type: 3}
