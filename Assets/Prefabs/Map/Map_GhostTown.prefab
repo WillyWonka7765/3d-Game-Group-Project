@@ -949,6 +949,7 @@ GameObject:
   - component: {fileID: 293529950763286136}
   - component: {fileID: 1380927392318692998}
   - component: {fileID: 422258894403324359}
+  - component: {fileID: 8671007960639471553}
   m_Layer: 0
   m_Name: Burnt car.001
   m_TagString: Untagged
@@ -1050,6 +1051,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 5087585526649080355, guid: 2f3c2a549a00cf84eb93153606e39832, type: 3}
+--- !u!114 &8671007960639471553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815704495630367582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &869966768614341801
 GameObject:
   m_ObjectHideFlags: 0
@@ -1419,6 +1440,7 @@ GameObject:
   - component: {fileID: 5498141398464967890}
   - component: {fileID: 1075496234682135779}
   - component: {fileID: 3965395447978602800}
+  - component: {fileID: 4506945742521504146}
   m_Layer: 0
   m_Name: Town police car.001
   m_TagString: Untagged
@@ -1435,7 +1457,7 @@ Transform:
   m_GameObject: {fileID: 1449852175630411190}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.0999975, y: -0.21117565, z: -11.4}
+  m_LocalPosition: {x: 1.3999975, y: -0.21117565, z: -11.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1520,6 +1542,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -408535118682562243, guid: 2f3c2a549a00cf84eb93153606e39832, type: 3}
+--- !u!114 &4506945742521504146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449852175630411190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &1519460822597323290
 GameObject:
   m_ObjectHideFlags: 0
@@ -5041,7 +5083,7 @@ Transform:
   m_GameObject: {fileID: 3101383812265395304}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.2173643, y: 0.2765586, z: -11.620736}
+  m_LocalPosition: {x: 1.5173643, y: 0.2765586, z: -11.620736}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8327,7 +8369,7 @@ Transform:
   m_GameObject: {fileID: 6934597365272810726}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.1111984, y: 1.8766, z: -11.8471}
+  m_LocalPosition: {x: 1.4111984, y: 1.8766, z: -11.8471}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

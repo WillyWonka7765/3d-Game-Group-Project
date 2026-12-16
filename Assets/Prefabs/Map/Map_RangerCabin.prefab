@@ -222,6 +222,7 @@ GameObject:
   - component: {fileID: 4404886035656106332}
   - component: {fileID: 6087781719062368705}
   - component: {fileID: 2712937486320179500}
+  - component: {fileID: 2126120838929271781}
   m_Layer: 0
   m_Name: Cabin furniture.001
   m_TagString: Untagged
@@ -323,6 +324,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4738066341563604177, guid: b6c1dad9d8ec23243964dd6a27748703, type: 3}
+--- !u!114 &2126120838929271781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955716649292936695}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &1348836358141442327
 GameObject:
   m_ObjectHideFlags: 0

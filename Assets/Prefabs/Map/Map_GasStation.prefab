@@ -1643,6 +1643,7 @@ GameObject:
   - component: {fileID: 7647135894139092960}
   - component: {fileID: 7340312220752659710}
   - component: {fileID: 1192858595734912220}
+  - component: {fileID: 7853629091995307567}
   m_Layer: 0
   m_Name: Shop shelves.001
   m_TagString: Untagged
@@ -1744,6 +1745,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 6844500128526221811, guid: 5fe12c6714cb0ee4399697078836950a, type: 3}
+--- !u!114 &7853629091995307567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7341260584042088134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &8566263755663553503
 GameObject:
   m_ObjectHideFlags: 0

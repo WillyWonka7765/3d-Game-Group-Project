@@ -4658,6 +4658,7 @@ GameObject:
   - component: {fileID: 5423291304965596749}
   - component: {fileID: 2807974095848666338}
   - component: {fileID: 5271550946997476046}
+  - component: {fileID: 82040196815528328}
   m_Layer: 0
   m_Name: Supplies.001
   m_TagString: Untagged
@@ -4759,6 +4760,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 9090625112733605738, guid: 1a77151414b083c4d9ef901880d804ca, type: 3}
+--- !u!114 &82040196815528328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 735814018060296368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &759378520658230586
 GameObject:
   m_ObjectHideFlags: 0
@@ -15546,6 +15567,7 @@ GameObject:
   - component: {fileID: 3363596055644405110}
   - component: {fileID: 864396491149151551}
   - component: {fileID: 2972445301365414483}
+  - component: {fileID: 6771561776790877805}
   m_Layer: 0
   m_Name: Broken tail.001
   m_TagString: Untagged
@@ -15647,6 +15669,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 7224774832547173392, guid: 1a77151414b083c4d9ef901880d804ca, type: 3}
+--- !u!114 &6771561776790877805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7425167541619636560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &7905074949153223018
 GameObject:
   m_ObjectHideFlags: 0
@@ -15966,6 +16008,7 @@ GameObject:
   - component: {fileID: 4344968583720457757}
   - component: {fileID: 960045267016883998}
   - component: {fileID: 3110332859729536775}
+  - component: {fileID: 1671615580673725281}
   m_Layer: 0
   m_Name: Helicopter.001
   m_TagString: Untagged
@@ -16067,6 +16110,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 8347938840198687926, guid: 1a77151414b083c4d9ef901880d804ca, type: 3}
+--- !u!114 &1671615580673725281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9025781837983492035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &9094488599765809735
 GameObject:
   m_ObjectHideFlags: 0

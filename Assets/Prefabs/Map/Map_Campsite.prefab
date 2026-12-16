@@ -5236,12 +5236,18 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -5001956139754557859, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2798289538930744450}
+    - targetCorrespondingSourceObject: {fileID: -5001956139754557859, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9015016098036519728}
     - targetCorrespondingSourceObject: {fileID: 7657461473257049418, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6765657154693148170}
     - targetCorrespondingSourceObject: {fileID: 3574333856367867938, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5660650741396744314}
+    - targetCorrespondingSourceObject: {fileID: 3574333856367867938, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7788335221338579114}
     - targetCorrespondingSourceObject: {fileID: -6414369116233016451, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3781503641864791790}
@@ -5311,6 +5317,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2454157454661836008, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
+--- !u!114 &7788335221338579114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4995304807837522325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &5646684427390668778 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -5001956139754557859, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
@@ -5338,6 +5364,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3924655743688870355, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
+--- !u!114 &9015016098036519728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5646684427390668778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffffi
 --- !u!1 &5923328296186051274 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -6414369116233016451, guid: 85d30a00cc3c1bb46aecb7235a03ff20, type: 3}
