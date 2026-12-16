@@ -46,12 +46,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FixedEnemySpawner
   enemyPrefab: {fileID: 6850230989273687785, guid: a5cc98fd6b826b246913c0252c9f4b7e, type: 3}
   player: {fileID: 0}
-  triggerRadius: 40
+  triggerRadius: 45
   triggerOnce: 1
   cooldown: 120
   burstCount: 6
-  timeBetweenSpawns: 1
-  spread: 10
+  timeBetweenSpawns: 0.5
+  spread: 15
   innerRadius: 4
   minSpacing: 3
   maxAlive: 8
