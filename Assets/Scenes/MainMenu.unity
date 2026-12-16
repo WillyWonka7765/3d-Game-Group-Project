@@ -34396,7 +34396,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e28b7b2170b66046b777ec04582dfd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameScene: SampleScene_Survivor
+  gameScene: DarkForest_Map
   fadeTime: 1
   mainPanel: {fileID: 685129144}
   controlsPanel: {fileID: 1110046253}
