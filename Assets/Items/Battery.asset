@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
   m_Name: Battery
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  displayName: New Item
-  description: 
-  icon: {fileID: 0}
-  type: 5
-  maxStack: 1
-  value: 10
-  effectAmount: 0
+  displayName: Battery
+  description: Gives your flashlight another 60 seconds.
+  icon: {fileID: 21300000, guid: 768b1fe1617f4cb498a083517f5b9acc, type: 3}
+  type: 3
+  maxStack: 4
+  value: 15
+  effectAmount: 60
   worldPrefab: {fileID: 7179277007650279394, guid: 894febd69e4345e4d89d180fb06d27f4, type: 3}

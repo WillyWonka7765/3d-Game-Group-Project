@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
   m_Name: RifleAmmo
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  displayName: New Item
-  description: 
-  icon: {fileID: 0}
+  displayName: Rifle Ammo
+  description: Goes into your rifle when you reload.
+  icon: {fileID: 21300000, guid: 8352c5a8eb62cc34985f71a71bea52d4, type: 3}
   type: 0
   maxStack: 50
   value: 1
