@@ -94,7 +94,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6589d5794bfe64c4f9d461e53e5472d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 225
+  maxHealth: 100
+  damageTakenMultiplier: 1
   onDied:
     m_PersistentCalls:
       m_Calls: []

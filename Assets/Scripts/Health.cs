@@ -7,9 +7,12 @@ public interface IDamageable
     void TakeDamage(float amount, Vector3 hitPoint, GameObject source);
 }
 
+/// <summary>Shared by the player and enemies.</summary>
 public class Health : MonoBehaviour, IDamageable
 {
     [SerializeField] float maxHealth = 100f;
+    [Tooltip("Multiplies all incoming damage. 1 = normal, 0.5 = half damage, 0 = invincible.")]
+    [SerializeField, Range(0f, 2f)] float damageTakenMultiplier = 1f;
     public UnityEvent onDied; // hook up death/reset, loot drops, etc. in the Inspector
 
     public float Current { get; private set; }
@@ -24,6 +27,7 @@ public class Health : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount, Vector3 hitPoint, GameObject source)
     {
+        amount *= damageTakenMultiplier;
         if (IsDead || amount <= 0f) return;
         Current = Mathf.Max(0f, Current - amount);
         Changed?.Invoke(Current, maxHealth);

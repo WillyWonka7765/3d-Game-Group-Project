@@ -31,7 +31,7 @@ public class Weapon : MonoBehaviour
     [Tooltip("Everything bullets can hit. Exclude the Player layer.")]
     [SerializeField] LayerMask hitMask = ~0;
 
-    [Header("Feedback (optional)")]
+    [Header("Feedback")]
     [SerializeField] ParticleSystem muzzleFlash;
     [SerializeField] GameObject impactPrefab;
     [SerializeField] AudioSource audioSource;

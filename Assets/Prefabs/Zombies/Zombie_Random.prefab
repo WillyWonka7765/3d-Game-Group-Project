@@ -86,4 +86,4 @@ MonoBehaviour:
     chance: 5
   - prefab: {fileID: 514962277629169309, guid: 74a3f9989d37b234fa41de7a0e175c0d, type: 3}
     chance: 3
-  maxAlive: 12
+  maxAlive: 16

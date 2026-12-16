@@ -16,8 +16,11 @@ public class RandomZombie : MonoBehaviour
     }
 
     [SerializeField] Option[] options;
-    [Tooltip("Nothing appears while this many zombies are already alive. 0 = no limit.")]
+    [Tooltip("Map-wide limit: nothing appears while this many zombies are already alive. 0 = no limit.")]
     [SerializeField] int maxAlive = 12;
+
+    /// <summary>The zombie this placeholder turned into (null if the map-wide limit was reached).</summary>
+    public GameObject Result { get; private set; }
 
     void Awake()
     {
@@ -31,7 +34,7 @@ public class RandomZombie : MonoBehaviour
         {
             roll -= o.chance;
             if (roll > 0f) continue;
-            Instantiate(o.prefab, transform.position, transform.rotation);
+            Result = Instantiate(o.prefab, transform.position, transform.rotation);
             return;
         }
     }

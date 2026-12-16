@@ -2,7 +2,6 @@ using UnityEngine;
 
 /// <summary>
 /// Over-the-shoulder orbit camera with aim zoom and wall collision.
-/// Put this on the Main Camera (NOT parented to the player).
 /// </summary>
 [RequireComponent(typeof(Camera))]
 public class ThirdPersonCamera : MonoBehaviour

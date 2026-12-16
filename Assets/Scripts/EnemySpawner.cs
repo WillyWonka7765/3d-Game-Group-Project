@@ -1,44 +1,202 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Keeps 2-3 spawn points on the NavMesh in a ring around the player and spawns enemies from them.
+/// Points move when the player gets too close, too far, or after a while, so spawns follow the player.
+/// </summary>
 [DisallowMultipleComponent]
 public class EnemySpawner : MonoBehaviour
 {
-    [SerializeField] private GameObject enemyPrefab;
-    [SerializeField, Min(0.1f)] private float spawnInterval = 4f;
+    [Tooltip("A zombie prefab or a RandomZombie placeholder. Must have a NavMeshAgent.")]
+    [SerializeField] GameObject enemyPrefab;
+    [Tooltip("Leave empty to find the object tagged Player.")]
+    [SerializeField] Transform player;
 
-    private float nextSpawnTime;
-    private bool warnedAboutNavMesh;
+    [Header("Spawn points")]
+    [SerializeField, Range(1, 5)] int minPoints = 2;
+    [SerializeField, Range(1, 5)] int maxPoints = 3;
+    [SerializeField] float minRadius = 20f;
+    [SerializeField] float maxRadius = 40f;
+    [SerializeField] float minPointSpacing = 10f;
+    [Tooltip("Seconds before a point moves somewhere new, even if still in range.")]
+    [SerializeField] float pointLifetime = 45f;
+    [Tooltip("Never place or use a point the camera can see.")]
+    [SerializeField] bool avoidCameraView = true;
 
-    private void Update()
+    [Header("Spawning")]
+    [SerializeField, Min(0.1f)] float spawnInterval = 4f;
+    [Tooltip("Most living enemies from this spawner at once.")]
+    [SerializeField, Min(1)] int maxAlive = 5;
+    [Tooltip("Enemies left this far behind are removed so new ones can spawn near the player.")]
+    [SerializeField] float despawnDistance = 70f;
+
+    class SpawnPoint
     {
-        if (Time.time < nextSpawnTime)
-            return;
+        public Vector3 position;
+        public bool valid;
+        public float expires;
+    }
 
-        if (enemyPrefab == null)
+    readonly List<SpawnPoint> points = new List<SpawnPoint>();
+    readonly List<GameObject> spawned = new List<GameObject>();
+    NavMeshPath path;
+    NavMeshQueryFilter filter;
+    float baseOffset, nextSpawnTime;
+    int nextPoint;
+    Camera cam;
+
+    public int AliveCount => spawned.Count;
+
+    void Start()
+    {
+        if (player == null)
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) player = p.transform;
+        }
+        cam = Camera.main;
+        path = new NavMeshPath();
+
+        if (player == null || enemyPrefab == null || !enemyPrefab.TryGetComponent(out NavMeshAgent agent))
         {
             enabled = false;
             return;
         }
 
-        NavMeshAgent agent = enemyPrefab.GetComponent<NavMeshAgent>();
-        var filter = new NavMeshQueryFilter
-        {
-            agentTypeID = agent.agentTypeID,
-            areaMask = agent.areaMask
-        };
+        filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        baseOffset = agent.baseOffset;
 
-        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, filter))
+        int count = Random.Range(minPoints, Mathf.Max(minPoints, maxPoints) + 1);
+        for (int i = 0; i < count; i++)
         {
+            var sp = new SpawnPoint();
+            points.Add(sp);
+            Relocate(sp);
+        }
+        nextSpawnTime = Time.time + spawnInterval;
+    }
 
-            warnedAboutNavMesh = true;
-            nextSpawnTime = Time.time + 1f;
+    void Update()
+    {
+        // Move points that expired or ended up too close / too far; retry failed ones every second
+        foreach (SpawnPoint sp in points)
+        {
+            bool expired = Time.time > sp.expires;
+            float d = FlatDistance(sp.position, player.position);
+            bool needsMove = sp.valid ? expired || d < minRadius * 0.5f || d > maxRadius * 1.5f : expired;
+            if (needsMove) Relocate(sp);
+        }
+
+        if (Time.time < nextSpawnTime) return;
+        nextSpawnTime = Time.time + spawnInterval;
+
+        CleanUp();
+        if (spawned.Count >= maxAlive) return;
+
+        // Take turns between points, skipping ones that are invalid or on screen
+        for (int i = 0; i < points.Count; i++)
+        {
+            int index = (nextPoint + i) % points.Count;
+            SpawnPoint sp = points[index];
+            if (!sp.valid || (avoidCameraView && InView(sp.position))) continue;
+
+            nextPoint = (index + 1) % points.Count;
+            Spawn(sp.position);
+            return;
+        }
+    }
+
+    void Relocate(SpawnPoint sp)
+    {
+        bool playerOnMesh = NavMesh.SamplePosition(player.position, out NavMeshHit playerHit, 3f, filter);
+
+        for (int attempt = 0; attempt < 15; attempt++)
+        {
+            Vector2 dir = Random.insideUnitCircle.normalized;
+            Vector3 guess = player.position + new Vector3(dir.x, 0f, dir.y) * Random.Range(minRadius, maxRadius);
+
+            if (!NavMesh.SamplePosition(guess, out NavMeshHit hit, 4f, filter)) continue;
+            if (FlatDistance(hit.position, player.position) < minRadius) continue;
+            if (avoidCameraView && InView(hit.position)) continue;
+            if (TooCloseToOtherPoints(hit.position, sp)) continue;
+
+            // Must be able to walk to the player (no spawning on a cut-off island)
+            if (playerOnMesh &&
+                (!NavMesh.CalculatePath(hit.position, playerHit.position, filter, path) ||
+                 path.status != NavMeshPathStatus.PathComplete)) continue;
+
+            sp.position = hit.position;
+            sp.valid = true;
+            sp.expires = Time.time + pointLifetime;
             return;
         }
 
-        warnedAboutNavMesh = false;
-        Vector3 position = hit.position + Vector3.up * agent.baseOffset;
-        Instantiate(enemyPrefab, position, transform.rotation);
-        nextSpawnTime = Time.time + spawnInterval;
+        sp.valid = false;
+        sp.expires = Time.time + 1f; // try again in a second
+    }
+
+    void Spawn(Vector3 position)
+    {
+        Vector3 toPlayer = player.position - position; toPlayer.y = 0f;
+        Quaternion facing = toPlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toPlayer) : Quaternion.identity;
+
+        GameObject enemy = Instantiate(enemyPrefab, position + Vector3.up * baseOffset, facing);
+
+        // A RandomZombie placeholder deletes itself and spawns the real zombie: track that one instead
+        if (enemy.TryGetComponent(out RandomZombie random)) enemy = random.Result;
+        if (enemy != null) spawned.Add(enemy);
+    }
+
+    void CleanUp()
+    {
+        // Forget destroyed or dead enemies; remove living ones left far behind (and off screen)
+        for (int i = spawned.Count - 1; i >= 0; i--)
+        {
+            GameObject e = spawned[i];
+            if (e == null || (e.TryGetComponent(out Health h) && h.IsDead))
+            {
+                spawned.RemoveAt(i);
+            }
+            else if (FlatDistance(e.transform.position, player.position) > despawnDistance && !InView(e.transform.position))
+            {
+                Destroy(e);
+                spawned.RemoveAt(i);
+            }
+        }
+    }
+
+    bool TooCloseToOtherPoints(Vector3 position, SpawnPoint self)
+    {
+        foreach (SpawnPoint other in points)
+            if (other != self && other.valid && FlatDistance(position, other.position) < minPointSpacing)
+                return true;
+        return false;
+    }
+
+    bool InView(Vector3 position)
+    {
+        if (cam == null) return false;
+        Vector3 vp = cam.WorldToViewportPoint(position + Vector3.up);
+        return vp.z > 0f && vp.x > -0.1f && vp.x < 1.1f && vp.y > -0.1f && vp.y < 1.1f;
+    }
+
+    static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        a.y = 0f; b.y = 0f;
+        return Vector3.Distance(a, b);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Transform center = player != null ? player : transform;
+        Gizmos.color = new Color(1f, 0.5f, 0f, 0.5f);
+        Gizmos.DrawWireSphere(center.position, minRadius);
+        Gizmos.DrawWireSphere(center.position, maxRadius);
+
+        Gizmos.color = Color.red;
+        foreach (SpawnPoint sp in points)
+            if (sp.valid) Gizmos.DrawWireCube(sp.position + Vector3.up, new Vector3(1f, 2f, 1f));
     }
 }

@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Camera-relative third-person movement: walk, sprint, crouch, aim (strafe facing the camera).
-/// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class ThirdPersonController : MonoBehaviour
 {
@@ -23,6 +20,10 @@ public class ThirdPersonController : MonoBehaviour
     [SerializeField] float standHeight = 1.8f;
     [SerializeField] float crouchHeight = 1.1f;
 
+    [Header("Shooting")]
+    [Tooltip("How long the player keeps facing the crosshair after letting go of Fire.")]
+    [SerializeField] float faceAfterShotTime = 0.5f;
+
     [SerializeField] float gravity = -20f;
 
     public bool IsSprinting { get; private set; }
@@ -33,6 +34,7 @@ public class ThirdPersonController : MonoBehaviour
     CharacterController cc;
     Vector3 horizontalVelocity;
     float verticalVelocity;
+    float faceCameraUntil;
 
     void Awake()
     {
@@ -48,7 +50,11 @@ public class ThirdPersonController : MonoBehaviour
     {
         Vector2 move = input.Move;
         IsAiming = input.AimHeld;
-        IsSprinting = input.SprintHeld && !IsAiming && !IsCrouching && move.y > 0.1f;
+        // Holding Fire cancels sprint so you can shoot, and keeps you facing the crosshair
+        if (input.FireHeld) faceCameraUntil = Time.time + faceAfterShotTime;
+        bool faceCamera = IsAiming || Time.time < faceCameraUntil;
+
+        IsSprinting = input.SprintHeld && !faceCamera && !IsCrouching && move.y > 0.1f;
 
         // Camera-relative direction on the ground plane
         Vector3 camForward = cameraTransform.forward; camForward.y = 0f; camForward.Normalize();
@@ -62,12 +68,13 @@ public class ThirdPersonController : MonoBehaviour
 
         horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, moveDir * targetSpeed, acceleration * Time.deltaTime);
 
-        // Rotation: face the camera while aiming, otherwise face the movement direction
-        Vector3 faceDir = IsAiming ? camForward : moveDir;
+        // Rotation: face the crosshair while aiming or shooting, otherwise face the movement direction
+        Vector3 faceDir = faceCamera ? camForward : moveDir;
         if (faceDir.sqrMagnitude > 0.01f)
         {
             Quaternion target = Quaternion.LookRotation(faceDir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, target, rotationSpeed * Time.deltaTime);
+            float turn = faceCamera ? rotationSpeed * 2f : rotationSpeed; // snap faster when shooting
+            transform.rotation = Quaternion.Slerp(transform.rotation, target, turn * Time.deltaTime);
         }
 
         // Gravity
