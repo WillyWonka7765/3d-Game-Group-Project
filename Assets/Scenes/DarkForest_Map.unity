@@ -1013,6 +1013,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1165,6 +1166,34 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 439
   collisionRadius: 0.2
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1f84088c846f3749bb5dc69e61c59c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraEffects
+  bobEnabled: 1
+  bobHeight: 0.05
+  bobSide: 0.1
+  bobSpeed: 2.2
+  aimBobMultiplier: 0.3
+  shakeEnabled: 1
+  maxOffset: 0.1
+  maxAngle: 3
+  shakeFrequency: 22
+  decayPerSecond: 1.6
+  gunShotShake: 0.3
+  damageShake: 0.5
+  explosionShake: 0.8
+  explosionShakeRange: 25
+  gunNoiseMin: 25
+  gunNoiseMax: 49
 --- !u!114 &408266156
 MonoBehaviour:
   m_ObjectHideFlags: 0
