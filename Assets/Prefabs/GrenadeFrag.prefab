@@ -79,7 +79,7 @@ MonoBehaviour:
   maxDamage: 120
   explosionForce: 12
   noiseRadius: 60
-  explosionVfx: {fileID: 0}
+  explosionVfx: {fileID: 6122025462189269332, guid: e7b557d174d85e4469beecabd20cef60, type: 3}
 --- !u!136 &584928677323862018
 CapsuleCollider:
   m_ObjectHideFlags: 0
