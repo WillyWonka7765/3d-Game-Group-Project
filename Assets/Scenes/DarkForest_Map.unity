@@ -15,17 +15,17 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.165, g: 0.22, b: 0.28, a: 1}
+  m_FogColor: {r: 0.072730504, g: 0.119597085, b: 0.16981131, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.0145
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.31, g: 0.36, b: 0.43, a: 1}
+  m_AmbientSkyColor: {r: 0.024214983, g: 0.04412723, b: 0.07169801, a: 1}
   m_AmbientEquatorColor: {r: 0.24, g: 0.28, b: 0.33, a: 1}
   m_AmbientGroundColor: {r: 0.15, g: 0.155, b: 0.155, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
-  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SubtractiveShadowColor: {r: 0.0925952, g: 0.12085677, b: 0.19245279, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 14760ec1ec6830a45b3a28a98ad3eefa, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
@@ -1219,7 +1219,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 0.72, g: 0.82, b: 1, a: 1}
+  m_Color: {r: 0.07982202, g: 0.10044294, b: 0.13962269, a: 1}
   m_Intensity: 0.95
   m_Range: 10
   m_SpotAngle: 30
@@ -8012,8 +8012,8 @@ Light:
   serializedVersion: 13
   m_Type: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
-  m_Range: 10
+  m_Intensity: 70
+  m_Range: 50
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
