@@ -95,7 +95,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6589d5794bfe64c4f9d461e53e5472d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 180
+  maxHealth: 160
   damageTakenMultiplier: 1
   onDied:
     m_PersistentCalls:
@@ -703,12 +703,57 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 93a4df5b656c10741b55eb771e274098, type: 3}
       insertIndex: -1
       addedObject: {fileID: 975358353668761935}
+    - targetCorrespondingSourceObject: {fileID: -6885412784707371145, guid: 93a4df5b656c10741b55eb771e274098, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6465283940733664652}
+    - targetCorrespondingSourceObject: {fileID: -6885412784707371145, guid: 93a4df5b656c10741b55eb771e274098, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8038497442084820891}
   m_SourcePrefab: {fileID: 100100000, guid: 93a4df5b656c10741b55eb771e274098, type: 3}
 --- !u!95 &2537248801822581330 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 93a4df5b656c10741b55eb771e274098, type: 3}
   m_PrefabInstance: {fileID: 8240615342706728899}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5921831586335973556 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6885412784707371145, guid: 93a4df5b656c10741b55eb771e274098, type: 3}
+  m_PrefabInstance: {fileID: 8240615342706728899}
+  m_PrefabAsset: {fileID: 0}
+--- !u!135 &6465283940733664652
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5921831586335973556}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.2
+  m_Center: {x: 0, y: 0.1, z: 0}
+--- !u!114 &8038497442084820891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5921831586335973556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71a82cf3af911d479f2b449e98d6a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Headshot
+  damageMultiplier: 2
 --- !u!4 &8221107099478985003 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 21311455324804840, guid: 93a4df5b656c10741b55eb771e274098, type: 3}

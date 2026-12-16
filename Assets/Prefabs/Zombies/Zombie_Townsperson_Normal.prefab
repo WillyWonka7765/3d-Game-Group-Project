@@ -464,6 +464,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6d6098edeacdab040839115d35b75d14, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3998271624110463225}
+    - targetCorrespondingSourceObject: {fileID: -6885412784707371145, guid: 6d6098edeacdab040839115d35b75d14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5225978248550800829}
+    - targetCorrespondingSourceObject: {fileID: -6885412784707371145, guid: 6d6098edeacdab040839115d35b75d14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4133478939639905399}
   m_SourcePrefab: {fileID: 100100000, guid: 6d6098edeacdab040839115d35b75d14, type: 3}
 --- !u!4 &31140808299048657 stripped
 Transform:
@@ -502,6 +508,45 @@ MonoBehaviour:
   ground:
     serializedVersion: 2
     m_Bits: 1
+--- !u!1 &2852470259628570189 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6885412784707371145, guid: 6d6098edeacdab040839115d35b75d14, type: 3}
+  m_PrefabInstance: {fileID: 568609255969753402}
+  m_PrefabAsset: {fileID: 0}
+--- !u!135 &5225978248550800829
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2852470259628570189}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.2
+  m_Center: {x: 0, y: 0.1, z: 0}
+--- !u!114 &4133478939639905399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2852470259628570189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71a82cf3af911d479f2b449e98d6a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Headshot
+  damageMultiplier: 2
 --- !u!95 &6237079433234298027 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 6d6098edeacdab040839115d35b75d14, type: 3}
