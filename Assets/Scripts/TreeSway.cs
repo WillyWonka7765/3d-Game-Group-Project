@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class TreeSway : MonoBehaviour
 {
-    [SerializeField] float angle = 1.5f;
-    [SerializeField] float speed = 0.6f;
+    [SerializeField] float angle = 1.3f;
+    [SerializeField] float speed = 0.3f;
     Quaternion start;
     float phase;
 
