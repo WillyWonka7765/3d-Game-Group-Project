@@ -1,0 +1,52 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// <summary>One square in the backpack. Click to select, double-click to use.</summary>
+public class BackpackSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+{
+    [SerializeField] Image background;
+    [SerializeField] Image icon;
+    [SerializeField] TMP_Text amountText;
+    [SerializeField] GameObject selectedLine;
+    [SerializeField] Color emptyColor, filledColor, hoverColor, selectedColor;
+
+    int index;
+    bool filled, isSelected, hovered;
+    Action<int> onClick;
+    Action onUse;
+
+    public void Setup(int slotIndex, Action<int> clicked, Action used)
+    {
+        index = slotIndex;
+        onClick = clicked;
+        onUse = used;
+    }
+
+    public void Refresh(ItemStack stack, bool selected)
+    {
+        filled = stack != null && !stack.IsEmpty;
+        isSelected = selected;
+        icon.enabled = filled && stack.item.icon != null;
+        if (icon.enabled) icon.sprite = stack.item.icon;
+        amountText.text = filled && stack.amount > 1 ? stack.amount.ToString() : "";
+        selectedLine.SetActive(selected);
+        Paint();
+    }
+
+    void Paint() => background.color =
+        isSelected ? selectedColor : !filled ? emptyColor : hovered ? hoverColor : filledColor;
+
+    public void OnPointerClick(PointerEventData data)
+    {
+        if (data.button != PointerEventData.InputButton.Left) return;
+        onClick?.Invoke(index);
+        if (data.clickCount == 2) onUse?.Invoke();
+    }
+
+    public void OnPointerEnter(PointerEventData data) { hovered = true; Paint(); }
+    public void OnPointerExit(PointerEventData data) { hovered = false; Paint(); }
+    void OnDisable() => hovered = false;
+}

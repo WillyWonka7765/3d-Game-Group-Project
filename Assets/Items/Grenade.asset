@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
   m_Name: Grenade
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  displayName: New Item
-  description: 
-  icon: {fileID: 0}
-  type: 5
-  maxStack: 1
-  value: 10
+  displayName: Grenade
+  description: Press G to throw. Loud, so it draws attention.
+  icon: {fileID: 21300000, guid: 0dc587cf130467447a9db5b710371e11, type: 3}
+  type: 1
+  maxStack: 3
+  value: 40
   effectAmount: 0
   worldPrefab: {fileID: 2603616924332676143, guid: a452ab9fd9cc8474398f5e3ab066e1c6, type: 3}
