@@ -37,6 +37,7 @@ public class ThirdPersonCamera : MonoBehaviour
         cam = GetComponent<Camera>();
         yaw = pivot.eulerAngles.y;
         currentOffset = normalOffset;
+        if (!TryGetComponent<CameraEffects>(out _)) gameObject.AddComponent<CameraEffects>(); // shake
     }
 
     void LateUpdate()
