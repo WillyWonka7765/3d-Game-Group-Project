@@ -1175,25 +1175,29 @@ MonoBehaviour:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c1f84088c846f3749bb5dc69e61c59c7, type: 3}
+  m_Script: {fileID: 11500000, guid: 140b386c82e9c604f8f59e787d52910f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraEffects
-  bobEnabled: 1
-  bobHeight: 0.05
-  bobSide: 0.1
-  bobSpeed: 2.2
-  aimBobMultiplier: 0.3
-  shakeEnabled: 1
-  maxOffset: 0.1
-  maxAngle: 3
-  shakeFrequency: 22
-  decayPerSecond: 1.6
-  gunShotShake: 0.3
-  damageShake: 0.5
-  explosionShake: 0.8
-  explosionShakeRange: 25
-  gunNoiseMin: 25
-  gunNoiseMax: 49
+  strength: 1
+  whileAiming: 0.5
+  walkBob: {x: 0.008, y: 0.012}
+  walkRoll: 0.12
+  sprintBob: {x: 0.035, y: 0.045}
+  sprintRoll: 0.6
+  sprintPitch: 0.25
+  walkStride: 1.6
+  sprintStride: 2.16
+  shotKick: 0.22
+  shotRoll: 0.12
+  shotPush: 0.012
+  jumpDip: 0.05
+  jumpTilt: 0.6
+  landDip: 0.09
+  landTilt: 1.3
+  hurtTurn: {x: 4.5, y: 4.5, z: 6}
+  hurtMove: 0.1
+  hurtSpeed: 18
+  hurtFade: 1.4
 --- !u!114 &408266156
 MonoBehaviour:
   m_ObjectHideFlags: 0
