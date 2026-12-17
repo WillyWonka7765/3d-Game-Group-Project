@@ -15,6 +15,9 @@ public class Inventory : MonoBehaviour
     public int SlotCount => slots.Length;
     public IReadOnlyList<ItemStack> Slots => slots;
     public event Action Changed;
+    public event Action<ItemData, int> ItemAdded;
+    public event Action<ItemData> InventoryFull;
+    bool notify;
 
     void Awake()
     {
@@ -22,6 +25,7 @@ public class Inventory : MonoBehaviour
         for (int i = 0; i < slots.Length; i++) slots[i] = new ItemStack();
         foreach (ItemStack s in startingItems)
             if (!s.IsEmpty) Add(s.item, s.amount);
+        notify = true;
     }
 
     public ItemStack GetSlot(int index) => slots[index];
@@ -54,6 +58,8 @@ public class Inventory : MonoBehaviour
         }
 
         if (amount != start) Changed?.Invoke();
+        if (notify && amount != start) ItemAdded?.Invoke(item, start - amount);
+        if (notify && amount > 0) InventoryFull?.Invoke(item);
         return amount;
     }
 

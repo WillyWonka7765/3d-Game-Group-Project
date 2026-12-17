@@ -94,7 +94,22 @@ public class Weapon : MonoBehaviour
 
         if (Physics.Raycast(origin, shotDir, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
         {
-            hit.collider.GetComponentInParent<IDamageable>()?.TakeDamage(damage, hit.point, owner);
+            // Headshots multiply the damage
+            float dealt = damage;
+            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
+            if (target != null)
+            {
+                foreach (RaycastHit h in Physics.RaycastAll(origin, shotDir, hit.distance + 1f, hitMask, QueryTriggerInteraction.Ignore))
+                {
+                    if (h.collider.TryGetComponent(out Headshot headshot) &&
+                        h.collider.GetComponentInParent<IDamageable>() == target)
+                    {
+                        dealt *= headshot.damageMultiplier;
+                        break;
+                    }
+                }
+            }
+            target?.TakeDamage(dealt, hit.point, owner);
             if (hit.rigidbody != null) hit.rigidbody.AddForceAtPosition(shotDir * impactForce, hit.point, ForceMode.Impulse);
             if (impactPrefab != null)
                 Destroy(Instantiate(impactPrefab, hit.point, Quaternion.LookRotation(hit.normal)), 2f);
