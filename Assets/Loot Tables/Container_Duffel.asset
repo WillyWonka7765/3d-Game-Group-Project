@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
   entries:
   - item: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
-    min: 15
+    min: 30
     max: 30
     weight: 30
   - item: {fileID: 11400000, guid: 9a1ec079aed86de4aa78d965b709f6cb, type: 2}

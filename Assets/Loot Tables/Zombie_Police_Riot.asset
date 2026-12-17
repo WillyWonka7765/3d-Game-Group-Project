@@ -22,8 +22,8 @@ MonoBehaviour:
     max: 2
     weight: 30
   - item: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
-    min: 15
-    max: 25
+    min: 30
+    max: 30
     weight: 25
   - item: {fileID: 11400000, guid: 40500bbac3474de47a33abebc40bdf6a, type: 2}
     min: 3

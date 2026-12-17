@@ -4377,7 +4377,7 @@ MonoBehaviour:
   damage: 20
   fireRate: 5
   range: 100
-  magazineSize: 100
+  magazineSize: 30
   reloadTime: 1.8
   hipSpread: 2.5
   aimSpread: 0.4

@@ -4350,7 +4350,7 @@ MonoBehaviour:
     amount: 1
     price: 35
   - item: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
-    amount: 25
+    amount: 30
     price: 60
   - item: {fileID: 11400000, guid: 9a1ec079aed86de4aa78d965b709f6cb, type: 2}
     amount: 20
@@ -4403,7 +4403,7 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 43e8712eaf252e94a9ce7f5390948db2, type: 2}
       amount: 1
   - makes: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
-    amount: 15
+    amount: 30
     needs:
     - item: {fileID: 11400000, guid: 2799e9d42fe86e945b5fcb51e98cdb52, type: 2}
       amount: 3
@@ -6543,7 +6543,7 @@ MonoBehaviour:
   damage: 20
   fireRate: 5
   range: 100
-  magazineSize: 100
+  magazineSize: 30
   reloadTime: 1.8
   hipSpread: 2.5
   aimSpread: 0.4
