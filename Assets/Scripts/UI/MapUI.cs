@@ -36,6 +36,9 @@ public class MapUI : MonoBehaviour
     [SerializeField] RectTransform youMarker;
     [SerializeField] TMP_Text fullPlaceText, fullEvacText;
 
+    public RectTransform FullPicture => fullPicture;
+    public float WorldSize => worldSize;
+
     Camera cam;
     string shownPlace;
     int shownDistance = -1;

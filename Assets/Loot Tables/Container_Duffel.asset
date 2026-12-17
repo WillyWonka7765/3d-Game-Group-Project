@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5622278885475224e940e1719270a0c6, type: 3}
+  m_Name: Container_Duffel
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  entries:
+  - item: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
+    min: 15
+    max: 30
+    weight: 30
+  - item: {fileID: 11400000, guid: 9a1ec079aed86de4aa78d965b709f6cb, type: 2}
+    min: 10
+    max: 20
+    weight: 30
+  - item: {fileID: 11400000, guid: 40500bbac3474de47a33abebc40bdf6a, type: 2}
+    min: 4
+    max: 8
+    weight: 18
+  - item: {fileID: 11400000, guid: c79f5006e66b61946bb8c7548b05fc31, type: 2}
+    min: 1
+    max: 2
+    weight: 30
+  - item: {fileID: 11400000, guid: 40ee8e0636542f24a9af2b83f50086e1, type: 2}
+    min: 1
+    max: 2
+    weight: 10

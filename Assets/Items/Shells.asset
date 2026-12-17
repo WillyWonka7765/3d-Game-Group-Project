@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: Shells
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Shotgun Shells
+  description: Twelve gauge. Fits the shotgun.
+  icon: {fileID: 21300000, guid: bbe55dba3b2af7141b47b44a9d8eb336, type: 3}
+  type: 0
+  maxStack: 24
+  value: 3
+  effectAmount: 0
+  worldPrefab: {fileID: 1426902173121223848, guid: c3ad043a12ed1e643b05c0291c393066, type: 3}
+  rarity: 1

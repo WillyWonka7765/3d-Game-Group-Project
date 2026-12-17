@@ -82,7 +82,7 @@ public class GunEffects : MonoBehaviour
         Vector3 aim = (to - from).normalized;
 
         gun.transform.position = from;
-        shot.Play(gun);
+        (weapon.Gun != null && !weapon.Gun.shot.IsEmpty ? weapon.Gun.shot : shot).Play(gun);
 
         StartCoroutine(Flash(from, aim));
         StartCoroutine(Fly(streaks[nextStreak], from, to));

@@ -57,7 +57,7 @@ public class GameHUD : MonoBehaviour
     public Flashlight Flashlight { get; private set; }
     public ItemUser ItemUser { get; private set; }
     public Transform Player { get; private set; }
-    public string WeaponName => weaponName;
+    public string WeaponName => Weapon != null && Weapon.Gun != null ? Weapon.Gun.displayName : weaponName;
 
     ThirdPersonController controller;
     Interactor interactor;
@@ -67,6 +67,7 @@ public class GameHUD : MonoBehaviour
     Vector3 hitFrom;
     int shownMag = -1, shownReserve = -1, shownHealth = -1;
     bool shownReloading;
+    GunData shownGun;
 
     void Awake()
     {
@@ -144,15 +145,16 @@ public class GameHUD : MonoBehaviour
         if (Weapon == null) return;
 
         int mag = Weapon.AmmoInMag, reserve = Weapon.ReserveAmmo;
-        if (mag == shownMag && reserve == shownReserve && Weapon.IsReloading == shownReloading) return;
+        if (mag == shownMag && reserve == shownReserve && Weapon.IsReloading == shownReloading && Weapon.Gun == shownGun) return;
+        shownGun = Weapon.Gun;
         shownMag = mag;
         shownReserve = reserve;
         shownReloading = Weapon.IsReloading;
 
         ammoText.text = mag.ToString();
-        ammoText.color = mag <= lowAmmo ? dangerColor : normalColor;
+        ammoText.color = mag <= Mathf.Min(lowAmmo, Weapon.MagazineSize / 3) ? dangerColor : normalColor;
         reserveText.text = $"/ {reserve}";
-        weaponText.text = shownReloading ? "Reloading" : weaponName;
+        weaponText.text = shownReloading ? "Reloading" : WeaponName;
         weaponText.color = shownReloading ? accentColor : quietColor;
     }
 

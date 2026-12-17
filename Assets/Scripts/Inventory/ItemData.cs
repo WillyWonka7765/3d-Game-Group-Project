@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum ItemType { Ammo, Grenade, Medical, Battery, Valuable, Misc }
+public enum ItemType { Ammo, Grenade, Medical, Battery, Valuable, Misc, Key, Gun }
 
 /// <summary>
 /// One asset per item type. Create with: Right-click in Project > Create > Extraction > Item.

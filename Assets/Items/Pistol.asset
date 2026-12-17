@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: Pistol
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Pistol
+  description: Press 2 to hold it, 1 for the rifle. Quieter than your rifle.
+  icon: {fileID: 21300000, guid: 519ee4a3b6ad64b4f94da0c82cb01c29, type: 3}
+  type: 7
+  maxStack: 1
+  value: 120
+  effectAmount: 0
+  worldPrefab: {fileID: 9159974200369241567, guid: 5015e9fae7c83cd409aa4bad58a4eeb1, type: 3}
+  rarity: 2

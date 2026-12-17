@@ -25,6 +25,10 @@ public class SearchSpot : MonoBehaviour, IInteractable
     [Tooltip("How far zombies hear the search. Half when crouching, but crouching is slower.")]
     [SerializeField] float noiseRadius = 10f;
 
+    [Header("Always inside")]
+    [Tooltip("Things that are in here every raid, on top of the random loot. Used for keys and special guns.")]
+    [SerializeField] ItemStack[] always = new ItemStack[0];
+
     readonly List<ItemStack> hidden = new List<ItemStack>();
     readonly List<ItemStack> found = new List<ItemStack>();
 
@@ -38,6 +42,9 @@ public class SearchSpot : MonoBehaviour, IInteractable
     int choice;
     bool inSight;
 
+    /// <summary>Set by KeyLock. Until it opens, this spot shows the lock instead.</summary>
+    public KeyLock LockedBy { get; set; }
+    bool Shut => LockedBy != null && LockedBy.Locked;
     public string SpotName => spotName;
     public bool Searching => searcher != null;
     public IReadOnlyList<ItemStack> Found => found;
@@ -60,6 +67,7 @@ public class SearchSpot : MonoBehaviour, IInteractable
             LootZones zones = FindAnyObjectByType<LootZones>();
             if (zones != null) table = zones.TableAt(transform.position);
         }
+        foreach (ItemStack s in always) if (!s.IsEmpty) hidden.Add(new ItemStack(s.item, s.amount));
         if (table != null && Random.value >= emptyChance)
         {
             int count = Random.Range(minItems, Mathf.Max(minItems, maxItems) + 1);
@@ -68,14 +76,15 @@ public class SearchSpot : MonoBehaviour, IInteractable
                 ItemStack s = table.Roll(hidden);
                 if (!s.IsEmpty) hidden.Add(s);
             }
-            hidden.Sort((a, b) => a.item.rarity.CompareTo(b.item.rarity)); // the best one comes last
         }
+        hidden.Sort((a, b) => a.item.rarity.CompareTo(b.item.rarity)); // the best one comes last
         if (hidden.Count == 0) SetLid(opened = 1f);
     }
 
     public string GetPrompt()
     {
         if (!CanReach()) return null;
+        if (Shut) return LockedBy.GetPrompt();
         if (hidden.Count == 0 && found.Count == 0) return $"{spotName} (empty)";
         if (found.Count > 0 && (Searching || hidden.Count == 0))
         {
@@ -89,6 +98,7 @@ public class SearchSpot : MonoBehaviour, IInteractable
     public void Interact(Interactor player)
     {
         if (player == null || player.Inventory == null || !CanReach()) return;
+        if (Shut) { LockedBy.Interact(player); return; }
         if (found.Count > 0 && (Searching || hidden.Count == 0)) { Take(player); return; }
         if (Searching || hidden.Count == 0) return;
 

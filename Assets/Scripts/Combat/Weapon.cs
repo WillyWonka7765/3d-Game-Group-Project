@@ -40,8 +40,12 @@ public class Weapon : MonoBehaviour
     public int AmmoInMag { get; private set; }
     public int ReserveAmmo => inventory != null && ammoItem != null ? inventory.Count(ammoItem) : 0;
     public bool IsReloading { get; private set; }
+    public int MagazineSize => magazineSize;
+    /// <summary>The gun in hand. Null until GunBelt sets one, which means the numbers above.</summary>
+    public GunData Gun { get; private set; }
     public event Action AmmoChanged;
 
+    int pellets = 1;
     float nextFireTime;
     GameObject owner;
 
@@ -77,6 +81,15 @@ public class Weapon : MonoBehaviour
         AmmoInMag--;
         AmmoChanged?.Invoke();
 
+        for (int i = 0; i < pellets; i++) FireBullet();
+
+        if (muzzleFlash != null) muzzleFlash.Play();
+        Play(fireClip);
+        NoiseSystem.Emit(transform.position, noiseRadius, owner);
+    }
+
+    void FireBullet()
+    {
         // 1) Find what the crosshair points at (with spread)
         float spread = controller.IsAiming ? aimSpread : hipSpread;
         Transform c = cam.transform;
@@ -114,10 +127,47 @@ public class Weapon : MonoBehaviour
             if (impactPrefab != null)
                 Destroy(Instantiate(impactPrefab, hit.point, Quaternion.LookRotation(hit.normal)), 2f);
         }
+    }
 
-        if (muzzleFlash != null) muzzleFlash.Play();
-        Play(fireClip);
-        NoiseSystem.Emit(transform.position, noiseRadius, owner);
+    /// <summary>Switch to another gun (see GunBelt).</summary>
+    public void SetGun(GunData gun, int ammoInMag)
+    {
+        StopAllCoroutines();
+        IsReloading = false;
+        Gun = gun;
+        ammoItem = gun.ammo;
+        damage = gun.damage;
+        fireRate = gun.fireRate;
+        range = gun.range;
+        pellets = gun.pellets;
+        magazineSize = gun.magazineSize;
+        reloadTime = gun.reloadTime;
+        hipSpread = gun.hipSpread;
+        aimSpread = gun.aimSpread;
+        noiseRadius = gun.noiseRadius;
+
+        // Listeners treat less ammo as a shot and more as a reload. Go up first, so a switch never looks like a shot.
+        AmmoInMag = int.MaxValue;
+        AmmoChanged?.Invoke();
+        AmmoInMag = ammoInMag;
+    }
+
+    /// <summary>The numbers set on this component, as a gun. GunBelt uses it for the rifle.</summary>
+    public GunData AsGun(string displayName)
+    {
+        GunData g = ScriptableObject.CreateInstance<GunData>();
+        g.displayName = displayName;
+        g.shot = new SoundSet();
+        g.ammo = ammoItem;
+        g.damage = damage;
+        g.fireRate = fireRate;
+        g.range = range;
+        g.magazineSize = magazineSize;
+        g.reloadTime = reloadTime;
+        g.hipSpread = hipSpread;
+        g.aimSpread = aimSpread;
+        g.noiseRadius = noiseRadius;
+        return g;
     }
 
     public void StartReload()

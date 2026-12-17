@@ -10,6 +10,8 @@ public class SoundSet
     [Tooltip("How much the pitch can drift up or down.")]
     [SerializeField, Range(0f, 0.3f)] float pitchDrift = 0.04f;
 
+    public bool IsEmpty => clips == null || clips.Length == 0;
+
     int last = -1;
 
     public void Play(AudioSource source, float loudness = 1f, float pitch = 1f)

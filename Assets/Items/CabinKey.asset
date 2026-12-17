@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: CabinKey
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Cabin Key
+  description: Opens the floor safe in the ranger cabin.
+  icon: {fileID: 21300000, guid: a7f27bd810a9d7548a93cf6cd19861de, type: 3}
+  type: 6
+  maxStack: 1
+  value: 25
+  effectAmount: 0
+  worldPrefab: {fileID: 5090501601495714863, guid: eeb963999dba4634d8d3e0503f755edb, type: 3}
+  rarity: 2

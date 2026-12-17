@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: TraumaKit
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Trauma Kit
+  description: 'Heals 65 health. Press H: small wounds use bandages first.'
+  icon: {fileID: 21300000, guid: 4bcd5aa68ae34aa4e8a5f793d6f72169, type: 3}
+  type: 2
+  maxStack: 2
+  value: 60
+  effectAmount: 65
+  worldPrefab: {fileID: 4203607883438964624, guid: d1f2c02f123d6d14abba93ef720e66fc, type: 3}
+  rarity: 2

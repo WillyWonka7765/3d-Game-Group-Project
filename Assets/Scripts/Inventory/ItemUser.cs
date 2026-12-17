@@ -15,8 +15,23 @@ public class ItemUser : MonoBehaviour
 
     void QuickHeal()
     {
-        ItemData med = inventory.FindFirstOfType(ItemType.Medical);
+        ItemData med = BestMedical();
         if (med != null) Use(med);
+    }
+
+    // The smallest one that heals you fully, or the biggest you have. Saves trauma kits for bad wounds.
+    ItemData BestMedical()
+    {
+        float missing = health != null ? health.Max - health.Current : 0f;
+        ItemData best = null;
+        foreach (ItemStack s in inventory.Slots)
+        {
+            if (s.IsEmpty || s.item.type != ItemType.Medical) continue;
+            bool enough = s.item.effectAmount >= missing;
+            if (best == null || (enough ? best.effectAmount < missing || s.item.effectAmount < best.effectAmount
+                                        : s.item.effectAmount > best.effectAmount && best.effectAmount < missing)) best = s.item;
+        }
+        return best;
     }
 
     /// <summary>Returns true if the item was consumed.</summary>

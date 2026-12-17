@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2ce1343f174a1c4db1f160141c56937, type: 3}
+  m_Name: Pistol
+  m_EditorClassIdentifier: Assembly-CSharp::GunData
+  displayName: Pistol
+  item: {fileID: 11400000, guid: 8844ce1d267e9934495d19009ec2713f, type: 2}
+  ammo: {fileID: 11400000, guid: 9a1ec079aed86de4aa78d965b709f6cb, type: 2}
+  damage: 32
+  fireRate: 3.5
+  range: 80
+  pellets: 1
+  magazineSize: 12
+  reloadTime: 1.2
+  hipSpread: 1.6
+  aimSpread: 0.25
+  noiseRadius: 20
+  shot:
+    clips:
+    - {fileID: 8300000, guid: f1d625f2083f43e46b33a8d5d3c3644f, type: 3}
+    - {fileID: 8300000, guid: 926a87d3e922b704181c35ef3292c6e6, type: 3}
+    - {fileID: 8300000, guid: 84235acb83151e947b419874b528d274, type: 3}
+    volume: 1
+    pitchDrift: 0.04
+  model: {fileID: 919132149155446097, guid: 8cd2589db4330ec46866a2f8345f772c, type: 3}
+  muzzle: {x: 0, y: 0.088, z: 0.175}
+  leftHand: {x: -0.035, y: -0.02, z: 0.02}
