@@ -980,6 +980,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9179a834ff261d445be1342f8e459f22, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3629061286713658121}
+    - targetCorrespondingSourceObject: {fileID: -6885412784707371145, guid: 9179a834ff261d445be1342f8e459f22, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2894634641181202074}
+    - targetCorrespondingSourceObject: {fileID: -6885412784707371145, guid: 9179a834ff261d445be1342f8e459f22, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4181963516924497911}
   m_SourcePrefab: {fileID: 100100000, guid: 9179a834ff261d445be1342f8e459f22, type: 3}
 --- !u!4 &1249520590479844659 stripped
 Transform:
@@ -1067,6 +1073,45 @@ MonoBehaviour:
     pitchDrift: 0
   groanEvery: {x: 6, y: 14}
   chaseSpeedAbove: 2.1
+--- !u!1 &3561959663124286636 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6885412784707371145, guid: 9179a834ff261d445be1342f8e459f22, type: 3}
+  m_PrefabInstance: {fileID: 1233008817220776923}
+  m_PrefabAsset: {fileID: 0}
+--- !u!135 &2894634641181202074
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3561959663124286636}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.2
+  m_Center: {x: 0, y: 0.1, z: 0}
+--- !u!114 &4181963516924497911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3561959663124286636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71a82cf3af911d479f2b449e98d6a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Headshot
+  damageMultiplier: 2
 --- !u!95 &4644921323361848906 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 9179a834ff261d445be1342f8e459f22, type: 3}

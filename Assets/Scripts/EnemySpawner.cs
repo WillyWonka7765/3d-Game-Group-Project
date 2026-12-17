@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Keeps 2-3 spawn points on the NavMesh in a ring around the player and spawns enemies from them.
 /// Points move when the player gets too close, too far, or after a while, so spawns follow the player.
+/// Waits a grace period, then spawns faster and keeps more enemies alive as time passes.
 /// </summary>
 [DisallowMultipleComponent]
 public class EnemySpawner : MonoBehaviour
@@ -26,9 +28,20 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] bool avoidCameraView = true;
 
     [Header("Spawning")]
-    [SerializeField, Min(0.1f)] float spawnInterval = 4f;
-    [Tooltip("Most living enemies from this spawner at once.")]
-    [SerializeField, Min(1)] int maxAlive = 5;
+    [Tooltip("Seconds after the level starts before the first enemy spawns.")]
+    [SerializeField, Min(0f)] float gracePeriod = 20f;
+    [Tooltip("Seconds between spawns right after the grace period.")]
+    [FormerlySerializedAs("spawnInterval")]
+    [SerializeField, Min(0.1f)] float startInterval = 6f;
+    [Tooltip("Seconds between spawns once fully ramped up.")]
+    [SerializeField, Min(0.1f)] float endInterval = 2f;
+    [Tooltip("Most living enemies at once right after the grace period.")]
+    [FormerlySerializedAs("maxAlive")]
+    [SerializeField, Min(1)] int startMaxAlive = 3;
+    [Tooltip("Most living enemies at once when fully ramped up.")]
+    [SerializeField, Min(1)] int endMaxAlive = 10;
+    [Tooltip("Seconds (after the grace period) to go from the start values to the end values.")]
+    [SerializeField, Min(1f)] float rampDuration = 300f;
     [Tooltip("Enemies left this far behind are removed so new ones can spawn near the player.")]
     [SerializeField] float despawnDistance = 70f;
 
@@ -41,13 +54,18 @@ public class EnemySpawner : MonoBehaviour
 
     readonly List<SpawnPoint> points = new List<SpawnPoint>();
     readonly List<GameObject> spawned = new List<GameObject>();
-    NavMeshPath path;
+    NavMeshPath path; // created in Start: Unity doesn't allow it in a field initializer
     NavMeshQueryFilter filter;
-    float baseOffset, nextSpawnTime;
+    float baseOffset, nextSpawnTime, startTime;
     int nextPoint;
     Camera cam;
 
     public int AliveCount => spawned.Count;
+
+    /// <summary>0 during the grace period, rising to 1 after Ramp Duration.</summary>
+    public float Difficulty01 => Mathf.Clamp01((Time.time - startTime - gracePeriod) / rampDuration);
+    float CurrentInterval => Mathf.Lerp(startInterval, endInterval, Difficulty01);
+    int CurrentMaxAlive => Mathf.RoundToInt(Mathf.Lerp(startMaxAlive, endMaxAlive, Difficulty01));
 
     void Start()
     {
@@ -61,6 +79,7 @@ public class EnemySpawner : MonoBehaviour
 
         if (player == null || enemyPrefab == null || !enemyPrefab.TryGetComponent(out NavMeshAgent agent))
         {
+            Debug.LogWarning($"{name}: needs a Player (tagged 'Player') and an Enemy Prefab with a NavMeshAgent. Spawner disabled.", this);
             enabled = false;
             return;
         }
@@ -75,7 +94,8 @@ public class EnemySpawner : MonoBehaviour
             points.Add(sp);
             Relocate(sp);
         }
-        nextSpawnTime = Time.time + spawnInterval;
+        startTime = Time.time;
+        nextSpawnTime = startTime + gracePeriod;
     }
 
     void Update()
@@ -90,10 +110,10 @@ public class EnemySpawner : MonoBehaviour
         }
 
         if (Time.time < nextSpawnTime) return;
-        nextSpawnTime = Time.time + spawnInterval;
+        nextSpawnTime = Time.time + CurrentInterval;
 
         CleanUp();
-        if (spawned.Count >= maxAlive) return;
+        if (spawned.Count >= CurrentMaxAlive) return;
 
         // Take turns between points, skipping ones that are invalid or on screen
         for (int i = 0; i < points.Count; i++)

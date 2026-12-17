@@ -73,11 +73,11 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 40ee8e0636542f24a9af2b83f50086e1, type: 2}
     minAmount: 1
     maxAmount: 2
-    chance: 0.15
+    chance: 0.2
   - item: {fileID: 11400000, guid: 26fcfcff8d538b94dba406a0a813e845, type: 2}
     minAmount: 1
     maxAmount: 2
-    chance: 0.15
+    chance: 0.25
   - item: {fileID: 11400000, guid: 06014ed349d945e4884eadbcb12a18a1, type: 2}
     minAmount: 1
     maxAmount: 1
@@ -85,7 +85,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
     minAmount: 30
     maxAmount: 50
-    chance: 0.4
+    chance: 0.5
   searchNoiseRadius: 0
 --- !u!114 &1787690947208754909
 MonoBehaviour:
