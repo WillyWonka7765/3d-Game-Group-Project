@@ -30,6 +30,16 @@ public static class HomeSave
     /// <summary>Escaped: everything carried comes home, except keys. Their locks reset every raid.</summary>
     public static void BringHome(Inventory bag) => Save(PackKey, bag, false);
 
+    /// <summary>Deletes all progress: money, backpack, stash and upgrades. Settings stay.</summary>
+    public static void StartOver()
+    {
+        foreach (string key in new[] { PackKey, StashKey, LeftKey, FreeKey }) PlayerPrefs.DeleteKey(key);
+        RaidProgress.StartOver();
+        GearUpgrades.StartOver();
+        RaidIntro.StartOver();
+        PlayerPrefs.Save();
+    }
+
     /// <summary>A raid has started: what you carry now is at risk.</summary>
     public static void RiskPack()
     {

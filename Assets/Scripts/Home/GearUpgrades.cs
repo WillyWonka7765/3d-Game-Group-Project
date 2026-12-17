@@ -36,6 +36,11 @@ public static class GearUpgrades
         return true;
     }
 
+    public static void StartOver()
+    {
+        foreach (Gear gear in System.Enum.GetValues(typeof(Gear))) PlayerPrefs.DeleteKey(Name(gear));
+    }
+
     /// <summary>The same gun with your upgrades on it. The asset itself is left alone.</summary>
     public static GunData Upgrade(GunData gun, Gear gear)
     {

@@ -36,6 +36,7 @@ public class ThirdPersonCamera : MonoBehaviour
     {
         cam = GetComponent<Camera>();
         yaw = pivot.eulerAngles.y;
+        sensitivity *= MainMenu.MouseSpeed; // from the settings in the main menu
         currentOffset = normalOffset;
         if (!TryGetComponent<CameraEffects>(out _)) gameObject.AddComponent<CameraEffects>(); // shake
     }

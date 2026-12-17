@@ -6,29 +6,44 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Start screen: Play, Controls, Settings, Quit. Fades in on load and to black before the game starts.</summary>
+/// <summary>
+/// Start screen: Play, Controls, Settings, Quit. Controls and Settings open next to the list.
+/// Fades in on load and to black before the game starts. The camp behind it is MenuCamp.
+/// </summary>
 public class MainMenu : MonoBehaviour
 {
     const string VolumeKey = "MasterVolume";
+    const string MouseKey = "MouseSpeed";
+
+    /// <summary>How much faster or slower than normal the mouse turns the camera. 1 in the middle of the slider.</summary>
+    public static float MouseSpeed => Mathf.Pow(3f, PlayerPrefs.GetFloat(MouseKey, 0.5f) * 2f - 1f);
 
     [Tooltip("Scene loaded by Play. It must be in the Build Profiles scene list.")]
     [SerializeField] string gameScene = "SampleScene_Survivor";
     [SerializeField] float fadeTime = 1f;
 
-    [Header("Panels")]
-    [SerializeField] GameObject mainPanel;
+    [Header("Pages")]
     [SerializeField] GameObject controlsPanel;
     [SerializeField] GameObject settingsPanel;
 
-    [Header("Selected first in each panel")]
-    [SerializeField] GameObject mainFirst;
-    [SerializeField] GameObject controlsFirst;
-    [SerializeField] GameObject settingsFirst;
+    [Tooltip("Darkens the camp while a page is open.")]
+    [SerializeField] GameObject shade;
+    [SerializeField] GameObject playButton;
+    [SerializeField] MenuChoice controlsChoice, settingsChoice;
 
     [Header("Settings")]
     [SerializeField] Slider volumeSlider;
     [SerializeField] TMP_Text volumeText;
+    [SerializeField] Slider mouseSlider;
+    [SerializeField] TMP_Text mouseText;
     [SerializeField] TMP_Text fullscreenText;
+
+    [Header("Start over")]
+    [SerializeField] GameObject startOverButton;
+    [SerializeField] GameObject areYouSure, keepButton;
+    [SerializeField] TMP_Text startOverText;
+    [SerializeField] string startOverInfo = "Deletes your money, backpack, stash and upgrades.";
+    [SerializeField] string startOverDone = "Done. You are starting fresh.";
 
     [Tooltip("Full-screen black image on top of everything.")]
     [SerializeField] CanvasGroup fade;
@@ -47,29 +62,44 @@ public class MainMenu : MonoBehaviour
         volumeSlider.SetValueWithoutNotify(volume);
         ApplyVolume(volume);
 
+        float mouse = PlayerPrefs.GetFloat(MouseKey, 0.5f);
+        mouseSlider.SetValueWithoutNotify(mouse);
+        mouseText.text = Percent(mouse);
+
         fullscreen = Screen.fullScreen;
         ShowFullscreen();
 
-        ShowMain();
+        Show(null);
+        EventSystem.current.SetSelectedGameObject(playButton);
         StartCoroutine(Fade(1f, 0f));
     }
 
     void Update()
     {
-        if (loading || mainPanel.activeSelf) return;
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ShowMain();
+        if (loading || !shade.activeSelf) return;
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ClosePage();
     }
 
-    public void ShowMain()     => Show(mainPanel, mainFirst);
-    public void ShowControls() => Show(controlsPanel, controlsFirst);
-    public void ShowSettings() => Show(settingsPanel, settingsFirst);
+    // Clicking the open page again closes it
+    public void ShowControls() => Show(controlsPanel.activeSelf ? null : controlsPanel);
+    public void ShowSettings() => Show(settingsPanel.activeSelf ? null : settingsPanel);
 
-    void Show(GameObject panel, GameObject first)
+    void ClosePage()
     {
-        mainPanel.SetActive(panel == mainPanel);
-        controlsPanel.SetActive(panel == controlsPanel);
-        settingsPanel.SetActive(panel == settingsPanel);
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(first);
+        GameObject back = controlsPanel.activeSelf ? controlsChoice.gameObject : settingsChoice.gameObject;
+        Show(null);
+        EventSystem.current.SetSelectedGameObject(back);
+    }
+
+    void Show(GameObject page)
+    {
+        controlsPanel.SetActive(page == controlsPanel);
+        settingsPanel.SetActive(page == settingsPanel);
+        controlsChoice.KeepOpen(page == controlsPanel);
+        settingsChoice.KeepOpen(page == settingsPanel);
+        shade.SetActive(page != null);
+        AskStartOver(false);
+        startOverText.text = startOverInfo;
     }
 
     public void Play()
@@ -99,7 +129,34 @@ public class MainMenu : MonoBehaviour
     void ApplyVolume(float value)
     {
         AudioListener.volume = value;
-        volumeText.text = $"VOLUME  {Mathf.RoundToInt(value * 100f)}%";
+        volumeText.text = Percent(value);
+    }
+
+    public void SetMouseSpeed(float value)
+    {
+        PlayerPrefs.SetFloat(MouseKey, value);
+        mouseText.text = Percent(value);
+    }
+
+    static string Percent(float value) => $"{Mathf.RoundToInt(value * 100f)}%";
+
+    public void StartOver() => AskStartOver(true);
+    public void KeepProgress() => AskStartOver(false);
+
+    void AskStartOver(bool ask)
+    {
+        bool wasAsking = areYouSure.activeSelf;
+        areYouSure.SetActive(ask);
+        startOverButton.SetActive(!ask);
+        if (ask) EventSystem.current.SetSelectedGameObject(keepButton); // so Enter twice does not delete everything
+        else if (wasAsking && settingsPanel.activeSelf) EventSystem.current.SetSelectedGameObject(startOverButton);
+    }
+
+    public void DeleteProgress()
+    {
+        HomeSave.StartOver();
+        AskStartOver(false);
+        startOverText.text = startOverDone;
     }
 
     public void ToggleFullscreen()
@@ -109,7 +166,7 @@ public class MainMenu : MonoBehaviour
         ShowFullscreen();
     }
 
-    void ShowFullscreen() => fullscreenText.text = fullscreen ? "FULLSCREEN  ON" : "FULLSCREEN  OFF";
+    void ShowFullscreen() => fullscreenText.text = fullscreen ? "On" : "Off";
 
     public void Quit()
     {

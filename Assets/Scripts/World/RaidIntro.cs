@@ -17,6 +17,9 @@ public class RaidIntro : MonoBehaviour
     /// <summary>Set by the safe house when you walk out of the door.</summary>
     public static bool FromHome;
 
+    /// <summary>The next raid shows the whole flight again.</summary>
+    public static void StartOver() => PlayerPrefs.DeleteKey(SeenKey);
+
     [SerializeField] TMP_FontAsset font;
     [SerializeField] string place = "Dark Forest";
 

@@ -14,6 +14,12 @@ public static class RaidProgress
     public static int NextCapacity => Capacity + 4;
     public static int Price => Tier < Prices.Length ? Prices[Tier] : 0;
 
+    public static void StartOver()
+    {
+        PlayerPrefs.DeleteKey(CashKey);
+        PlayerPrefs.DeleteKey(TierKey);
+    }
+
     public static void Deposit(int value)
     {
         if (value <= 0) return;
