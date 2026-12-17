@@ -13,6 +13,49 @@ public partial class HandMoves
     // Left hand under the front of a long gun
     static readonly Vector3 UnderF = V(0.75f, 0.3f, 0.6f), UnderP = V(0f, 1f, -0.4f);
 
+    static readonly Vector3 PistolF = V(0.5f, 0.3f, 0.8f), PistolP = V(0.8f, 0.2f, -0.5f);
+
+    float pistolRun;
+    Vector3 pistolChest;
+    int lastPistolFrame = -2;
+
+    // A pistol has no stock. Put the grip in front of the chest and solve both elbows
+    // from that shared position instead of pulling the left hand across to the right hip.
+    public void CarryPistol(Vector3 hold, float support, float dt)
+    {
+        // Filter the chest offset locally so the switch to the leaning run clip doesn't
+        // snap the hands forward. World movement and turns still follow the player exactly.
+        Vector3 offset = Quaternion.Inverse(player.rotation) * (chest.position - player.position) - ChestStanding;
+        float target = body.SprintPose ? 1f : 0f;
+        bool resume = Time.frameCount - lastPistolFrame > 1;
+        lastPistolFrame = Time.frameCount;
+        pistolChest = resume ? offset : Vector3.Lerp(pistolChest, offset, 1f - Mathf.Exp(-16f * dt));
+        pistolRun = resume ? target : Mathf.MoveTowards(pistolRun, target, dt / 0.2f);
+        float run = Mathf.SmoothStep(0f, 1f, pistolRun);
+        float carry = body.CarryWeight;
+        if (carry > 0f)
+        {
+            Vector3 at = Vector3.Lerp(V(0.035f, 1.27f, 0.51f), V(0.045f, 1.19f, 0.40f), run);
+            Quaternion barrel = player.rotation * Quaternion.Euler(7f + 6f * run, -3f - 5f * run, 0f);
+            right.turn = barrel * Quaternion.Inverse(gunInHandTurn);
+            right.wrist = player.position + player.rotation * (at + pistolChest) - right.turn * gunInHandAt;
+            right.curl = -1f;
+            Apply(right, carry, false);
+        }
+        SupportPose(hold, out left.wrist, out left.turn);
+        left.curl = 0.6f;
+        Apply(left, support, false);
+    }
+
+    // Match the palm centre and wrist angle at the start and end of the reload.
+    public void SupportPose(Vector3 hold, out Vector3 wrist, out Quaternion rotation)
+    {
+        Quaternion palm = weapon.Gun.pistolGrip ? Quaternion.LookRotation(PistolF, PistolP)
+                                             : Quaternion.LookRotation(UnderF, UnderP);
+        rotation = gunT.rotation * palm * Quaternion.Inverse(left.turnIn);
+        wrist = gunT.TransformPoint(hold) - rotation * left.gripIn;
+    }
+
     Transform slide;
     Vector3 slideAt;
 
@@ -53,6 +96,7 @@ public partial class HandMoves
     void Reload()
     {
         Move m = belt.Current == 0 ? RifleReload() : belt.Current == 1 ? PistolReload() : ShotgunReload();
+        Sound("Grip_Shift", belt.Current == 1 ? 0.55f : 1f);
         m.keepGoing = () => weapon.IsReloading || clock > m.length - 0.5f;
         m.done = ShowGunParts;
         m.stopped = DropHeld;
@@ -106,7 +150,7 @@ public partial class HandMoves
 
         m.On(0.42f, () => { Sound("Mag_Out"); mag = MagazineInHand(grab); Part("Magazine").gameObject.SetActive(false); })
          .On(0.66f, () => LetGo(mag, player.TransformDirection(V(-0.5f, -0.3f, 0.5f))))
-         .On(0.92f, () => { Sound("Pouch"); mag = MagazineInHand(grab); })
+         .On(0.92f, () => { Sound("Mag_Draw"); mag = MagazineInHand(grab); })
          .On(1.4f, () => { Sound("Mag_In"); PutAway(mag); Part("Magazine").gameObject.SetActive(true); })
          .On(1.8f, () => Sound("Bolt_Back")).On(1.95f, () => Sound("Bolt_Forward"));
         return m;
@@ -115,7 +159,7 @@ public partial class HandMoves
     Move PistolReload()
     {
         Vector3 grab = V(0f, -0.085f, -0.03f), axis = V(0f, 0.978f, 0.208f); // the magazine slides along the slanted grip
-        Vector3 hold = V(-0.035f, -0.02f, 0.02f), holdF = V(0.5f, 0.3f, 0.8f), holdP = V(0.8f, 0.2f, -0.5f);
+        Vector3 hold = weapon.Gun.leftHand, holdF = PistolF, holdP = PistolP;
         Vector3 overF = V(1f, -0.25f, 0.25f), overP = V(0.1f, -1f, 0f);
         GameObject mag = null;
         var m = new Move { name = "Pistol reload", length = 1.75f };
@@ -146,16 +190,16 @@ public partial class HandMoves
 
         m.On(0.12f, () =>
         {
-            Sound("Mag_Out", 0.8f);
+            Sound("Pistol_Out", 0.8f);
             Transform own = Part("Magazine");
             mag = MagazineInHand(grab);
             mag.transform.SetPositionAndRotation(own.position, own.rotation);
             own.gameObject.SetActive(false);
             LetGo(mag, gunT.rotation * -axis * 1.2f);
         });
-        m.On(0.4f, () => { Sound("Pouch"); mag = MagazineInHand(grab); })
-         .On(0.95f, () => { Sound("Mag_In", 0.8f); PutAway(mag); Part("Magazine").gameObject.SetActive(true); })
-         .On(1.24f, () => Sound("Bolt_Back", 0.8f)).On(1.4f, () => Sound("Bolt_Forward", 0.8f));
+        m.On(0.4f, () => { Sound("Mag_Draw"); mag = MagazineInHand(grab); })
+         .On(0.95f, () => { Sound("Pistol_In", 0.8f); PutAway(mag); Part("Magazine").gameObject.SetActive(true); })
+         .On(1.24f, () => Sound("Slide_Back", 0.8f)).On(1.4f, () => Sound("Slide_Forward", 0.8f));
         Pull("Slide", 1.24f, 1.36f, 1.41f, 0.042f);
         return m;
     }
@@ -165,7 +209,7 @@ public partial class HandMoves
     {
         int shells = Mathf.Min(weapon.MagazineSize - weapon.AmmoInMag, weapon.ReserveAmmo);
         float start = Weapon.ShellStart, each = weapon.ReloadTime, end = start + shells * each;
-        Vector3 port = V(0f, 0f, 0.1f), belly = V(0.75f, 0.7f, 0f), barrel = V(-0.45f, 0.3f, 1f), pump = V(0f, 0.03f, 0.33f);
+        Vector3 port = V(0f, 0f, 0.1f), belly = V(0.75f, 0.7f, 0f), barrel = V(-0.45f, 0.3f, 1f), pump = weapon.Gun.leftHand;
         Vector3 pouch = Pouch + V(0.04f, 0.06f, 0.03f), pouchF = V(0.3f, -1f, 0.2f), pouchP = V(1f, 0.1f, 0.2f);
         var m = new Move { name = "Shotgun reload", length = end + Weapon.ShellEnd };
         GameObject one = null;
@@ -175,19 +219,20 @@ public partial class HandMoves
         for (int i = 0; i < shells; i++)
         {
             float t = start + i * each;
+            string seatSound = i % 2 == 0 ? "Shell_In" : "Shell_Seat";
             m.Gun(t + each * 0.78f, V(0.17f, 1.2f, 0.24f), barrel, belly).Gun(t + each * 0.92f, V(0.175f, 1.208f, 0.262f), barrel + V(0f, 0.04f, 0f), belly);
             m.L(t + each * 0.05f, From.Body, pouch, pouchF, pouchP, 0.35f, true)
              .L(t + each * 0.22f, From.Body, pouch, pouchF, pouchP, 0.62f)
              .L(t + each * 0.66f, From.Gun, port + V(-0.01f, -0.05f, -0.02f), V(0.35f, 0.1f, 1f), V(0.35f, 1f, 0f), 0.55f)
              .L(t + each * 0.88f, From.Gun, port + V(0f, -0.022f, 0.06f), V(0.3f, 0.25f, 1f), V(0.35f, 1f, 0f), 0.4f, true);
-            m.On(t + each * 0.14f, () => { Sound("Pouch", 0.5f); one = Hold(left, shell, V(0.015f, 0.022f, 0.03f), Quaternion.identity); })
-             .On(t + each * 0.86f, () => { Sound("Shell_In"); PutAway(one); });
+            m.On(t + each * 0.14f, () => { Sound("Mag_Draw", 0.5f); one = Hold(left, shell, V(0.015f, 0.022f, 0.03f), Quaternion.identity); })
+             .On(t + each * 0.86f, () => { Sound(seatSound); PutAway(one); });
         }
         m.L(end + 0.2f, From.Gun, pump, UnderF, UnderP, 0.6f, true).L(end + 0.32f, From.Gun, pump - V(0f, 0f, 0.095f), UnderF, UnderP, 0.6f, true)
          .L(end + 0.43f, From.Gun, pump, UnderF, UnderP, 0.6f, true);
         m.Gun(end + 0.2f, V(0.15f, 1.2f, 0.26f), V(-0.35f, 0.25f, 1f), V(0.1f, 1f, 0f)).Gun(end + 0.32f, V(0.15f, 1.19f, 0.28f), V(-0.35f, 0.3f, 1f), V(0.1f, 1f, 0f), true)
          .Gun(end + 0.43f, V(0.15f, 1.2f, 0.25f), V(-0.35f, 0.22f, 1f), V(0.1f, 1f, 0f));
-        m.On(end + 0.22f, () => Sound("Bolt_Back")).On(end + 0.36f, () => Sound("Bolt_Forward"));
+        m.On(end + 0.22f, () => Sound("Pump_Back")).On(end + 0.36f, () => Sound("Pump_Forward"));
         m.Bend(0f, V(3f, 0f, 0f), V(10f, -6f, 0f)).Bend(start, V(6f, -6f, 0f), V(22f, -12f, 4f)).Bend(end, V(6f, -6f, 0f), V(22f, -12f, 4f)).Bend(end + 0.4f, Vector3.zero, Vector3.zero);
         Pull("Pump", end + 0.2f, end + 0.32f, end + 0.43f, 0.095f);
         return m;

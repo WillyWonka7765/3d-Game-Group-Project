@@ -31,6 +31,11 @@ public class ThirdPersonController : MonoBehaviour
     public bool IsAiming { get; private set; }
     public float CurrentSpeed => horizontalVelocity.magnitude;
 
+    // The Survivor locomotion tree reaches the pure run clip at Speed 6.
+    const float SprintClipSpeed = 6f;
+    const float DirectionChangeGrace = 0.08f;
+    float lastMoveTime;
+
     CharacterController cc;
     Vector3 horizontalVelocity;
     float verticalVelocity;
@@ -54,7 +59,11 @@ public class ThirdPersonController : MonoBehaviour
         if (input.FireHeld) faceCameraUntil = Time.time + faceAfterShotTime;
         bool faceCamera = IsAiming || Time.time < faceCameraUntil;
 
-        IsSprinting = input.SprintHeld && !faceCamera && !IsCrouching && move.y > 0.1f;
+        // Switching keys can produce a few neutral frames, especially on A/D reversals.
+        bool moving = move.sqrMagnitude > 0.01f;
+        if (moving) lastMoveTime = Time.time;
+        bool changingDirection = IsSprinting && Time.time - lastMoveTime <= DirectionChangeGrace;
+        IsSprinting = input.SprintHeld && !faceCamera && !IsCrouching && (moving || changingDirection);
 
         // Camera-relative direction on the ground plane
         Vector3 camForward = cameraTransform.forward; camForward.y = 0f; camForward.Normalize();
@@ -85,7 +94,8 @@ public class ThirdPersonController : MonoBehaviour
 
         if (animator != null)
         {
-            animator.SetFloat("Speed", CurrentSpeed);
+            // Turning changes velocity magnitude even while the sprint input stays active.
+            animator.SetFloat("Speed", IsSprinting ? SprintClipSpeed : CurrentSpeed);
             animator.SetBool("Crouch", IsCrouching);
             animator.SetBool("Aim", IsAiming);
         }

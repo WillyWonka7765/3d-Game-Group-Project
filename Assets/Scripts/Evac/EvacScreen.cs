@@ -25,6 +25,9 @@ public class EvacScreen : MonoBehaviour
     [SerializeField] Button menuButton;
 
     bool won, loading;
+    Button upgradeButton;
+    TMP_Text upgradeLabel;
+    string raidSummary;
 
     void Awake()
     {
@@ -32,6 +35,16 @@ public class EvacScreen : MonoBehaviour
         winPanel.SetActive(false);
         nearMiss.gameObject.SetActive(false);
         fade.alpha = 0f;
+        upgradeButton = Instantiate(againButton, againButton.transform.parent);
+        upgradeButton.name = "Upgrade Backpack";
+        var rect = (RectTransform)upgradeButton.transform;
+        rect.anchoredPosition = new Vector2(0, -45);
+        rect.sizeDelta = new Vector2(440, 58);
+        upgradeLabel = upgradeButton.GetComponentInChildren<TMP_Text>(true);
+        upgradeLabel.fontSize = 23;
+        upgradeButton.onClick.AddListener(BuyBag);
+        ((RectTransform)againButton.transform).anchoredPosition = new Vector2(0, -117);
+        ((RectTransform)menuButton.transform).anchoredPosition = new Vector2(0, -189);
         againButton.onClick.AddListener(() => Load(gameObject.scene.buildIndex));
         menuButton.onClick.AddListener(() => Load(SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/MainMenu.unity")));
     }
@@ -76,8 +89,24 @@ public class EvacScreen : MonoBehaviour
     public void SetResults(int items, int value, float time, int kills, int health)
     {
         string unit = items == 1 ? "item" : "items";
-        string carried = items == 0 ? "You got out with your life and nothing else." : $"Carried out {items} {unit} worth ${value:N0}.";
-        results.text = $"{carried}\n<size=80%>Time {Clock(time)}     Zombies killed {kills}     Health left {health}</size>";
+        raidSummary = $"{items} {unit}    +${value:N0}    |    {Clock(time)}    |    {kills} kills    |    {health} HP";
+        RefreshBalance();
+    }
+
+    void BuyBag()
+    {
+        if (!won || loading || !RaidProgress.BuyUpgrade()) return;
+        RefreshBalance();
+        againButton.Select();
+    }
+
+    void RefreshBalance()
+    {
+        results.text = $"Balance  ${RaidProgress.Cash:N0}     Backpack  {RaidProgress.Capacity} slots\n<size=80%>{raidSummary}</size>";
+        int price = RaidProgress.Price;
+        upgradeButton.interactable = price > 0 && RaidProgress.Cash >= price;
+        upgradeLabel.text = price == 0 ? "Backpack fully upgraded"
+            : $"Upgrade to {RaidProgress.NextCapacity} slots    ${price:N0}";
     }
 
     public void ShowWin()

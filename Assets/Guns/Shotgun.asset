@@ -34,4 +34,4 @@ MonoBehaviour:
     pitchDrift: 0.04
   model: {fileID: 919132149155446097, guid: 9455ee4b53ba763498182b9d373a230b, type: 3}
   muzzle: {x: 0, y: 0.088, z: 0.62}
-  leftHand: {x: 0, y: 0, z: 0}
+  leftHand: {x: 0, y: 0.03, z: 0.33}

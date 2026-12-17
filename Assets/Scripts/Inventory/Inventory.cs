@@ -8,11 +8,22 @@ using UnityEngine;
 public class Inventory : MonoBehaviour
 {
     [SerializeField] int slotCount = 20;
+    [SerializeField] bool useBagUpgrades;
     [SerializeField] List<ItemStack> startingItems = new List<ItemStack>();
 
     ItemStack[] slots;
 
     public int SlotCount => slots.Length;
+    public int UsedSlots
+    {
+        get
+        {
+            int used = 0;
+            foreach (ItemStack stack in slots)
+                if (!stack.IsEmpty) used += stack.item.SlotCost;
+            return used;
+        }
+    }
     public IReadOnlyList<ItemStack> Slots => slots;
     public event Action Changed;
     public event Action<ItemData, int> ItemAdded;
@@ -21,12 +32,32 @@ public class Inventory : MonoBehaviour
 
     void Awake()
     {
-        slots = new ItemStack[slotCount];
+        slots = new ItemStack[useBagUpgrades ? RaidProgress.Capacity : slotCount];
         for (int i = 0; i < slots.Length; i++) slots[i] = new ItemStack();
         foreach (ItemStack s in startingItems)
             if (!s.IsEmpty) Add(s.item, s.amount);
+#if UNITY_EDITOR
+        // Local Play Mode loadout. UserSettings is ignored by Git.
+        if (useBagUpgrades && System.IO.File.Exists("UserSettings/TestWeapons.flag"))
+        {
+            AddTestGun("Assets/Guns/Pistol.asset");
+            AddTestGun("Assets/Guns/Shotgun.asset");
+        }
+#endif
         notify = true;
     }
+
+#if UNITY_EDITOR
+    void AddTestGun(string path)
+    {
+        GunData gun = UnityEditor.AssetDatabase.LoadAssetAtPath<GunData>(path);
+        if (gun == null) return;
+        if (Count(gun.item) == 0) Add(gun.item, 1);
+        // GunBelt starts each magazine full. Only the remaining rounds go in the bag.
+        int spare = 20 - gun.magazineSize - Count(gun.ammo);
+        if (spare > 0) Add(gun.ammo, spare);
+    }
+#endif
 
     public ItemStack GetSlot(int index) => slots[index];
 
@@ -46,11 +77,13 @@ public class Inventory : MonoBehaviour
             amount -= add;
         }
 
-        // Fill empty slots
+        // A stack pays its space cost once. Topping up still works in a full bag.
+        int free = SlotCount - UsedSlots;
         foreach (ItemStack s in slots)
         {
-            if (amount == 0) break;
+            if (amount == 0 || free < item.SlotCost) break;
             if (!s.IsEmpty) continue;
+            free -= item.SlotCost;
             int add = Mathf.Min(amount, item.maxStack);
             s.item = item;
             s.amount = add;

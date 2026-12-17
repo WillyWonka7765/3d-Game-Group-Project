@@ -89,7 +89,7 @@ public class PlayerInputReader : MonoBehaviour
         Look = look.ReadValue<Vector2>();
         SprintHeld = sprint.IsPressed();
         AimHeld = aim.IsPressed();
-        FireHeld = fire.IsPressed();
+        FireHeld = fire.IsPressed() || fire.WasPressedThisFrame();
         GrenadeHeld = grenade.IsPressed();
     }
 

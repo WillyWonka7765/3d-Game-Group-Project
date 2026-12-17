@@ -404,11 +404,14 @@ public partial class HandMoves : MonoBehaviour
     static Vector3 Through(Vector3 before, Vector3 after) =>
         Vector3.Dot(before, after) <= 0f ? Vector3.zero : Vector3.ClampMagnitude((before + after) * 0.5f, 2f * Mathf.Min(before.magnitude, after.magnitude));
 
-    void Apply(Arm a, float w)
+    void Apply(Arm a, float w, bool remember = true)
     {
-        a.lastAt = ToBody(a.wrist);
-        a.lastTurn = Quaternion.Inverse(player.rotation) * a.turn;
-        a.lastCurl = a.curl;
+        if (remember)
+        {
+            a.lastAt = ToBody(a.wrist);
+            a.lastTurn = Quaternion.Inverse(player.rotation) * a.turn;
+            a.lastCurl = a.curl;
+        }
         Quaternion u = a.upper.localRotation, l = a.lower.localRotation, h = a.hand.localRotation;
 
         // Two bones and a target make a triangle: find where the elbow goes, then point each bone

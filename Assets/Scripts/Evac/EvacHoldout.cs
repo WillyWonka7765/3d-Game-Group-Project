@@ -263,7 +263,10 @@ public class EvacHoldout : MonoBehaviour
         Inventory bag = player.GetComponent<Inventory>();
         int items = 0;
         foreach (ItemStack s in bag.Slots) if (!s.IsEmpty) items += s.amount;
-        screen.SetResults(items, bag.TotalValue(), Time.time - startedAt, kills, Mathf.CeilToInt(playerHealth.Current));
+        // Boarding is the one-way transition to safety, even during the departure cutscene.
+        int value = bag.TotalValue();
+        RaidProgress.Deposit(value);
+        screen.SetResults(items, value, Time.time - startedAt, kills, Mathf.CeilToInt(playerHealth.Current));
 
         StartCoroutine(Leave());
     }

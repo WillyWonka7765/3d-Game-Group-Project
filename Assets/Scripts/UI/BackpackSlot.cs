@@ -26,14 +26,15 @@ public class BackpackSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
         onUse = used;
     }
 
-    public void Refresh(ItemStack stack, bool selected)
+    public void Refresh(ItemStack stack, bool selected, int part = 1)
     {
         filled = stack != null && !stack.IsEmpty;
         isSelected = selected;
         rarity = filled ? stack.item.rarity : Rarity.Common;
-        icon.enabled = filled && stack.item.icon != null;
+        icon.enabled = filled && part == 1 && stack.item.icon != null;
         if (icon.enabled) icon.sprite = stack.item.icon;
-        amountText.text = filled && stack.amount > 1 ? stack.amount.ToString() : "";
+        amountText.text = part > 1 ? $"{part}/{stack.item.SlotCost}"
+            : filled && stack.amount > 1 ? stack.amount.ToString() : "";
         selectedLine.SetActive(selected);
         Paint();
     }

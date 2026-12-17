@@ -6,6 +6,7 @@ using UnityEngine;
 /// Hitscan gun: hold Fire to shoot, R to reload. Reserve ammo is pulled from the Inventory.
 /// Aims through the screen center, then fires from the muzzle so walls in front of you block shots.
 /// </summary>
+[DefaultExecutionOrder(230)] // Resolve hits after the camera, rifle pose and hands have moved.
 public class Weapon : MonoBehaviour
 {
     [Header("References")]
@@ -51,6 +52,11 @@ public class Weapon : MonoBehaviour
     /// <summary>The gun in hand. Null until GunBelt sets one, which means the numbers above.</summary>
     public GunData Gun { get; private set; }
     public event Action AmmoChanged;
+    public event Action Fired;
+    public event Action<Vector3, Vector3> ShotPath;
+    public Transform Barrel { get; set; }
+    public Vector3 ShotOrigin => Barrel != null ? Barrel.position : muzzle != null ? muzzle.position : transform.position;
+    bool pendingShot;
 
     int pellets = 1;
     float nextFireTime;
@@ -65,7 +71,11 @@ public class Weapon : MonoBehaviour
     }
 
     void OnEnable()  => input.ReloadPressed += StartReload;
-    void OnDisable() => input.ReloadPressed -= StartReload;
+    void OnDisable()
+    {
+        input.ReloadPressed -= StartReload;
+        pendingShot = false;
+    }
 
     void Update()
     {
@@ -87,16 +97,31 @@ public class Weapon : MonoBehaviour
     {
         nextFireTime = Time.time + 1f / fireRate;
         AmmoInMag--;
-        AmmoChanged?.Invoke();
-
-        for (int i = 0; i < pellets; i++) FireBullet();
-
-        if (muzzleFlash != null) muzzleFlash.Play();
+        pendingShot = true;
+        Fired?.Invoke();
         Play(fireClip);
-        NoiseSystem.Emit(transform.position, noiseRadius, owner);
+        AmmoChanged?.Invoke();
     }
 
-    void FireBullet()
+    void LateUpdate()
+    {
+        if (!pendingShot) return;
+        pendingShot = false;
+        Vector3 origin = ShotOrigin;
+        // The old chest marker guards against firing through cover when the barrel clips it.
+        RaycastHit obstruction = default;
+        bool blocked = Barrel != null && muzzle != null &&
+            Physics.Linecast(muzzle.position, origin, out obstruction, hitMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < pellets; i++)
+        {
+            Vector3 end = FireBullet(origin, blocked, obstruction);
+            if (i == 0) ShotPath?.Invoke(origin, end);
+        }
+        if (muzzleFlash != null) muzzleFlash.Play();
+        NoiseSystem.Emit(origin, noiseRadius, owner);
+    }
+
+    Vector3 FireBullet(Vector3 origin, bool blocked, RaycastHit hit)
     {
         // 1) Find what the crosshair points at (with spread)
         float spread = controller.IsAiming ? aimSpread : hipSpread;
@@ -110,15 +135,14 @@ public class Weapon : MonoBehaviour
             : camRay.GetPoint(range);
 
         // 2) Fire from the muzzle toward that point
-        Vector3 origin = muzzle != null ? muzzle.position : c.position;
         Vector3 shotDir = (aimPoint - origin).normalized;
 
-        if (Physics.Raycast(origin, shotDir, out RaycastHit hit, range, hitMask, QueryTriggerInteraction.Ignore))
+        if (blocked || Physics.Raycast(origin, shotDir, out hit, range, hitMask, QueryTriggerInteraction.Ignore))
         {
             // Headshots multiply the damage
             float dealt = damage;
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
-            if (target != null)
+            if (target != null && !blocked)
             {
                 foreach (RaycastHit h in Physics.RaycastAll(origin, shotDir, hit.distance + 1f, hitMask, QueryTriggerInteraction.Ignore))
                 {
@@ -134,7 +158,9 @@ public class Weapon : MonoBehaviour
             if (hit.rigidbody != null) hit.rigidbody.AddForceAtPosition(shotDir * impactForce, hit.point, ForceMode.Impulse);
             if (impactPrefab != null)
                 Destroy(Instantiate(impactPrefab, hit.point, Quaternion.LookRotation(hit.normal)), 2f);
+            return hit.point;
         }
+        return origin + shotDir * range;
     }
 
     /// <summary>Switch to another gun (see GunBelt).</summary>

@@ -89,7 +89,7 @@ public class PickupFeed : MonoBehaviour
     void Refresh(Line line)
     {
         line.text.text = line.full
-            ? $"Inventory full: {line.item.displayName}"
+            ? $"No room for {line.item.displayName}{line.item.SizeHint}"
             : $"+{line.amount} {line.item.rarity.Paint(line.item.displayName)}";
         line.shownAt = Time.time;
         line.text.alpha = 1f;

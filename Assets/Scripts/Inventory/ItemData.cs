@@ -14,6 +14,9 @@ public class ItemData : ScriptableObject
     public Sprite icon;
     public ItemType type = ItemType.Misc;
     [Min(1)] public int maxStack = 1;
+    [SerializeField, Min(1)] int slotsPerStack = 1;
+    public int SlotCost => Mathf.Max(1, slotsPerStack);
+    public string SizeHint => SlotCost > 1 ? $"  ({SlotCost} slots)" : "";
 
     [Tooltip("Currency value when sold/extracted.")]
     public int value = 10;

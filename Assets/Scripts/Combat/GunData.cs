@@ -29,4 +29,6 @@ public class GunData : ScriptableObject
     public Vector3 muzzle = new Vector3(0f, 0.085f, 0.565f);
     [Tooltip("Where the left hand holds it. Zero = leave the arm as animated.")]
     public Vector3 leftHand;
+    [Tooltip("Carry the gun in front of the chest with both hands around the grip.")]
+    public bool pistolGrip;
 }

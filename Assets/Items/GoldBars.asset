@@ -17,6 +17,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 2019a5d605704278bec8859f362bbff0, type: 3}
   type: 4
   maxStack: 1
+  slotsPerStack: 3
   value: 500
   effectAmount: 0
   worldPrefab: {fileID: 2381610217960870809, guid: a78369ec757f2e244ae99b5bb09280e5, type: 3}

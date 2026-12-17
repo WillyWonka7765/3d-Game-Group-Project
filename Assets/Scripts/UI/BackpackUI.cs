@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The backpack screen: weapons, 20 item slots, and details with Use and Drop for the selected item.</summary>
+/// <summary>Each visible cell maps to its stack, including extra space used by bulky loot.</summary>
 public class BackpackUI : MonoBehaviour
 {
     [SerializeField] GameHUD hud;
@@ -27,6 +27,7 @@ public class BackpackUI : MonoBehaviour
     [SerializeField] TMP_Text healthText;
 
     BackpackSlot[] slots;
+    int[] stackAtCell;
     int selected = -1;
     float healthWidth, batteryWidth;
 
@@ -36,6 +37,12 @@ public class BackpackUI : MonoBehaviour
         batteryWidth = batteryFill.sizeDelta.x;
 
         slots = new BackpackSlot[hud.Inventory.SlotCount];
+        stackAtCell = new int[slots.Length];
+        if (slotGrid.TryGetComponent(out GridLayoutGroup grid))
+        {
+            grid.constraintCount = slots.Length <= 16 ? 4 : 5;
+            grid.childAlignment = TextAnchor.UpperCenter;
+        }
         for (int i = 0; i < slots.Length; i++)
         {
             slots[i] = Instantiate(slotPrefab, slotGrid);
@@ -72,7 +79,7 @@ public class BackpackUI : MonoBehaviour
 
     void Select(int index)
     {
-        selected = hud.Inventory.GetSlot(index).IsEmpty ? -1 : index;
+        selected = stackAtCell[index];
         Refresh();
     }
 
@@ -86,12 +93,22 @@ public class BackpackUI : MonoBehaviour
     {
         if (selected >= 0 && hud.Inventory.GetSlot(selected).IsEmpty) selected = -1;
 
-        int used = 0;
+        int cell = 0;
         for (int i = 0; i < slots.Length; i++)
         {
             ItemStack stack = hud.Inventory.GetSlot(i);
-            if (!stack.IsEmpty) used++;
-            slots[i].Refresh(stack, i == selected);
+            if (stack.IsEmpty) continue;
+            for (int part = 1; part <= stack.item.SlotCost; part++)
+            {
+                stackAtCell[cell] = i;
+                slots[cell++].Refresh(stack, i == selected, part);
+            }
+        }
+        int used = cell;
+        while (cell < slots.Length)
+        {
+            stackAtCell[cell] = -1;
+            slots[cell++].Refresh(null, false);
         }
 
         slotsUsedText.text = $"{used} / {slots.Length}";
@@ -107,7 +124,7 @@ public class BackpackUI : MonoBehaviour
         itemIcon.enabled = s.item.icon != null;
         itemName.text = s.item.rarity.Paint(s.item.displayName);
         itemAmount.text = $"x{s.amount}";
-        itemDescription.text = s.item.description;
+        itemDescription.text = s.item.description + s.item.SizeHint;
         itemValue.text = $"{s.item.rarity.Paint(s.item.rarity.Dots() + " " + s.item.rarity)}   Worth ${s.item.value} each";
         useButton.gameObject.SetActive(s.item.type == ItemType.Medical || s.item.type == ItemType.Battery);
         useButton.interactable = CanUseSelected();

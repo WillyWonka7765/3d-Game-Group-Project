@@ -13,14 +13,16 @@ public class CameraEffects : MonoBehaviour
     [Tooltip("How much of the effects is left while aiming.")]
     [SerializeField, Range(0f, 1f)] float whileAiming = 0.5f;
 
-    [Header("Walking (very subtle)")]
+    [Header("Walking and sprinting")]
+    [Tooltip("Add camera sway, bounce and roll to footsteps. Off keeps the horizon steady.")]
+    [SerializeField] bool footstepBob = true;
     [Tooltip("Metres: x = side to side, y = up and down.")]
     [SerializeField] Vector2 walkBob = new Vector2(0.008f, 0.012f);
     [SerializeField] float walkRoll = 0.12f; // degrees
 
     [Header("Sprinting")]
-    [SerializeField] Vector2 sprintBob = new Vector2(0.015f, 0.02f);
-    [SerializeField] float sprintRoll = 0.25f;
+    [SerializeField] Vector2 sprintBob = new Vector2(0.035f, 0.025f);
+    [SerializeField] float sprintRoll = 0.65f;
     [SerializeField] float sprintPitch = 0.1f;
 
     [Header("Steps (same lengths as PlayerSounds)")]
@@ -154,7 +156,7 @@ public class CameraEffects : MonoBehaviour
 
         Vector3 move = shotMove.value + jumpMove.value;
         Vector3 turn = shotTurn.value + jumpTurn.value;
-        AddSteps(ref move, ref turn);
+        if (footstepBob) AddSteps(ref move, ref turn);
         AddHurt(ref move, ref turn);
 
         float scale = strength * aimScale;

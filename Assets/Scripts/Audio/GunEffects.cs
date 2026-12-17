@@ -3,14 +3,13 @@ using UnityEngine;
 
 /// <summary>
 /// Makes the player's gun look and sound like it fires: shot sound, flash, a streak for each bullet
-/// and empty shells. Watches Weapon from outside, so Weapon stays as it is.
+/// and empty shells. Sound starts on the trigger frame, visuals follow the resolved shot.
 /// Part of the GameSounds prefab.
 /// </summary>
-[DefaultExecutionOrder(100)] // after Weapon and the camera have moved
+[DefaultExecutionOrder(240)] // Follow the barrel after the final hand pose.
 public class GunEffects : MonoBehaviour
 {
     [SerializeField] Weapon weapon;
-    [SerializeField] Transform muzzle;
 
     [Header("Sound")]
     [SerializeField] AudioSource gun;
@@ -27,7 +26,6 @@ public class GunEffects : MonoBehaviour
     [SerializeField] LineRenderer streak;
     [SerializeField] float streakSpeed = 260f;
     [SerializeField] float streakLength = 9f;
-    [SerializeField] float range = 100f;
 
     [Header("Particles")]
     [SerializeField] ParticleSystem shellParticles;
@@ -35,14 +33,12 @@ public class GunEffects : MonoBehaviour
     [Tooltip("Where shells come out, measured back from the muzzle.")]
     [SerializeField] float shellOffset = 0.45f;
 
-    Camera cam;
     LineRenderer[] streaks;
-    int nextStreak, ammo, shotFrame = -1;
+    int nextStreak;
     float nextShellSound;
 
     void Awake()
     {
-        cam = Camera.main;
         streaks = new LineRenderer[6];
         for (int i = 0; i < streaks.Length; i++)
         {
@@ -53,37 +49,37 @@ public class GunEffects : MonoBehaviour
         flashLight.enabled = false;
     }
 
-    void Start()
+    void OnEnable()
     {
-        if (weapon == null || muzzle == null) { enabled = false; return; }
-        ammo = weapon.AmmoInMag;
-        weapon.AmmoChanged += OnAmmoChanged;
+        if (weapon == null) return;
+        weapon.Fired += PlayShot;
+        weapon.ShotPath += ShowShot;
     }
 
-    void OnDestroy()
+    void OnDisable()
     {
-        if (weapon != null) weapon.AmmoChanged -= OnAmmoChanged;
+        if (weapon == null) return;
+        weapon.Fired -= PlayShot;
+        weapon.ShotPath -= ShowShot;
     }
 
-    void OnAmmoChanged()
+    void PlayShot()
     {
-        if (weapon.AmmoInMag < ammo && !weapon.Switching) shotFrame = Time.frameCount; // less in the gun = it fired. More = it reloaded
-        ammo = weapon.AmmoInMag;
+        gun.transform.position = weapon.ShotOrigin;
+        (weapon.Gun != null && !weapon.Gun.shot.IsEmpty ? weapon.Gun.shot : shot).Play(gun);
     }
 
     void LateUpdate()
     {
-        if (shotFrame != Time.frameCount) return;
+        if (!flash.activeSelf || weapon == null) return;
+        flash.transform.position = weapon.ShotOrigin;
+        flashLight.transform.position = weapon.ShotOrigin + flash.transform.forward * 0.5f;
+    }
 
-        Vector3 from = muzzle.position;
-        Vector3 to = BulletImpact.LastFrame == Time.frameCount
-            ? BulletImpact.LastPoint
-            : cam.transform.position + cam.transform.forward * range;
+    void ShowShot(Vector3 from, Vector3 to)
+    {
         Vector3 aim = (to - from).normalized;
-
-        gun.transform.position = from;
-        (weapon.Gun != null && !weapon.Gun.shot.IsEmpty ? weapon.Gun.shot : shot).Play(gun);
-
+        if (aim.sqrMagnitude < 0.01f) aim = weapon.transform.forward;
         StartCoroutine(Flash(from, aim));
         StartCoroutine(Fly(streaks[nextStreak], from, to));
         nextStreak = (nextStreak + 1) % streaks.Length;
@@ -109,8 +105,6 @@ public class GunEffects : MonoBehaviour
         flashLight.enabled = true;
         for (float t = 0f; t < flashTime; t += Time.deltaTime)
         {
-            flash.transform.position = muzzle.position;
-            flashLight.transform.position = muzzle.position + aim * 0.5f;
             yield return null;
         }
         flash.SetActive(false);

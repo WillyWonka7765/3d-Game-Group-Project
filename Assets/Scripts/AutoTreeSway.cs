@@ -4,7 +4,6 @@ using UnityEngine.SceneManagement;
 /// <summary>Adds TreeSway to every tree, each time a scene loads (from the main menu, after a retry, or straight from the editor).</summary>
 public static class AutoTreeSway
 {
-    static readonly string[] keywords = { "tree", "pine" };
  
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
@@ -17,7 +16,7 @@ public static class AutoTreeSway
  
     static void Apply()
     {
-        foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        foreach (Renderer r in Object.FindObjectsByType<Renderer>())
         {
             Transform t = FindTreeRoot(r.transform);
             if (t != null && t.GetComponent<TreeSway>() == null)
@@ -36,10 +35,12 @@ public static class AutoTreeSway
  
     static bool IsTree(string objectName)
     {
-        string n = objectName.ToLowerInvariant();
-        if (n.Contains("forest") || n.Contains("trees")) return false;
-        foreach (string k in keywords)
-            if (n.Contains(k)) return true;
-        return false;
+        // Match the project's tree prefab names. Substring checks also sway streets and spine bones.
+        const System.StringComparison match = System.StringComparison.OrdinalIgnoreCase;
+        return objectName.Equals("Tree", match)
+            || objectName.StartsWith("Tree (", match)
+            || objectName.StartsWith("tree_pine", match)
+            || objectName.StartsWith("Pine_", match)
+            || objectName.StartsWith("DeadTree_", match);
     }
 }

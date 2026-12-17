@@ -113,7 +113,7 @@ public class LootWindow : MonoBehaviour
             r.back.color = new Color(c.r, c.g, c.b, chosen ? 0.24f : 0.07f);
             r.icon.enabled = s.item.icon != null;
             r.icon.sprite = s.item.icon;
-            r.name.text = $"{rarity.Paint(s.item.displayName)}{(s.amount > 1 ? " x" + s.amount : "")}\n<size=24>{rarity.Paint(rarity.Dots())}</size>";
+            r.name.text = $"{rarity.Paint(s.item.displayName)}{(s.amount > 1 ? " x" + s.amount : "")}\n<size=20>{rarity.Paint(rarity.Dots())}{s.item.SizeHint}</size>";
             r.worth.text = s.item.type == ItemType.Valuable ? $"${s.item.value * s.amount}" : "";
         }
         if (spot.HiddenCount > 0 && line < rows.Count)

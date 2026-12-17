@@ -35,3 +35,4 @@ MonoBehaviour:
   model: {fileID: 919132149155446097, guid: 8cd2589db4330ec46866a2f8345f772c, type: 3}
   muzzle: {x: 0, y: 0.088, z: 0.175}
   leftHand: {x: -0.035, y: -0.02, z: 0.02}
+  pistolGrip: 1

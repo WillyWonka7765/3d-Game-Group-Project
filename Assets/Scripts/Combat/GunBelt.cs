@@ -18,6 +18,7 @@ public class GunBelt : MonoBehaviour
     GameObject[] models;
     int[] ammo;
     Animator body;
+    SurvivorAnimator pose;
     Transform muzzle, hand, upperArm, lowerArm, leftHand;
     int current;
 
@@ -38,6 +39,7 @@ public class GunBelt : MonoBehaviour
         hand = weapon.transform.parent;
         Transform rifle = weapon.transform.GetChild(0);
         muzzle = rifle.Find("Muzzle");
+        weapon.Barrel = muzzle;
 
         guns = new GunData[found.Length + 1];
         models = new GameObject[guns.Length];
@@ -54,6 +56,7 @@ public class GunBelt : MonoBehaviour
         for (int i = 0; i < guns.Length; i++) ammo[i] = guns[i].magazineSize;
 
         body = player.GetComponentInChildren<Animator>();
+        pose = player.GetComponent<SurvivorAnimator>();
         upperArm = body.GetBoneTransform(HumanBodyBones.LeftUpperArm);
         lowerArm = body.GetBoneTransform(HumanBodyBones.LeftLowerArm);
         leftHand = body.GetBoneTransform(HumanBodyBones.LeftHand);
@@ -106,10 +109,21 @@ public class GunBelt : MonoBehaviour
     {
         Vector3 hold = guns[current].leftHand;
         if (hold == Vector3.zero || weapon.transform.parent != hand || !weapon.isActiveAndEnabled) return;
-        float weight = body.GetLayerWeight(1); // only while the gun is raised
+        if (pose != null && !pose.isActiveAndEnabled) return;
+        float weight = pose != null ? pose.SupportWeight : body.GetLayerWeight(1);
         if (weight <= 0f) return;
+        if (guns[current].pistolGrip && pose != null && HandMoves.Instance != null && HandMoves.Instance.isActiveAndEnabled)
+        {
+            HandMoves.Instance.CarryPistol(hold, weight, Time.deltaTime);
+            return;
+        }
         Quaternion grip = leftHand.rotation;
         Vector3 wrist = weapon.transform.TransformPoint(hold) - leftHand.up * 0.08f; // the palm, not the wrist, touches the gun
+        if (HandMoves.Instance != null && HandMoves.Instance.isActiveAndEnabled)
+        {
+            HandMoves.Instance.SupportPose(hold, out wrist, out Quaternion turn);
+            grip = Quaternion.Slerp(grip, turn, weight);
+        }
         Vector3 goal = Vector3.Lerp(leftHand.position, wrist, weight);
 
         // Two bones and a target make a triangle: find where the elbow goes, then point each bone
