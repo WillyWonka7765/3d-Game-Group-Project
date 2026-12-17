@@ -32,6 +32,11 @@ public class EvacHelicopter : MonoBehaviour
 
     public Transform LandingPoint => landingPoint;
     public bool Visible => body.activeSelf;
+    // For RaidIntro, which flies a copy of it
+    public GameObject Body => body;
+    public Light Searchlight => searchlight;
+    public ParticleSystem Dust => dust;
+    public AudioSource RotorSound => rotorSound;
 
     bool skip;
 

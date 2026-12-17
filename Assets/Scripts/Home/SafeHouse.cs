@@ -206,6 +206,7 @@ public class SafeHouse : MonoBehaviour
         input.SetGameplayEnabled(false);
         Cursor.visible = false;
         yield return screen.Fade(0f, 1f, 0.8f);
+        RaidIntro.FromHome = true;
         SceneManager.LoadScene(raidScene);
     }
 }

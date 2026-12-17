@@ -5418,6 +5418,56 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6, y: 1.8, z: 1.9}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &7006595748693397888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6176503051076599764}
+  - component: {fileID: 7735766432331597743}
+  m_Layer: 0
+  m_Name: Raid intro
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6176503051076599764
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7006595748693397888}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5871255641326554990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7735766432331597743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7006595748693397888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 155b45de5ad8356439118de77c74732c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RaidIntro
+  font: {fileID: 11400000, guid: 1b0004ff5a8c98c4aa6cda7d3fc069b2, type: 2}
+  place: Dark Forest
+  landing: {x: -62.4, y: 0, z: -76.2}
+  parkedYaw: 270
+  comesFrom: {x: -34, y: 30, z: 42}
+  watcher: {x: -68.2, y: 1.5, z: -63.6}
 --- !u!1 &7281501955264569902
 GameObject:
   m_ObjectHideFlags: 0
@@ -5460,6 +5510,7 @@ Transform:
   - {fileID: 2612324763318193586}
   - {fileID: 5875305100896604930}
   - {fileID: 4774770073995822859}
+  - {fileID: 6176503051076599764}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7411814606633784494
