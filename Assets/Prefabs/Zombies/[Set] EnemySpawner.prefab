@@ -49,10 +49,10 @@ MonoBehaviour:
   triggerRadius: 45
   triggerOnce: 1
   cooldown: 120
-  burstCount: 6
+  burstCount: 3
   timeBetweenSpawns: 0.5
   spread: 15
   innerRadius: 4
   minSpacing: 3
-  maxAlive: 8
+  maxAlive: 3
   alertToPlayer: 1

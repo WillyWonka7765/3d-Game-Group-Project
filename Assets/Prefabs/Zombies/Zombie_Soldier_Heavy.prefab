@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8325555956986328414}
   - component: {fileID: 8142019257564721326}
   - component: {fileID: 4624052803512817304}
+  - component: {fileID: 1622965618751092005}
   m_Layer: 7
   m_Name: Zombie_Soldier_Heavy
   m_TagString: Untagged
@@ -97,7 +98,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6589d5794bfe64c4f9d461e53e5472d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 180
+  maxHealth: 350
   damageTakenMultiplier: 1
   onDied:
     m_PersistentCalls:
@@ -137,6 +138,21 @@ MonoBehaviour:
   bulletSpeed: 25
   shootSpread: 2
   animator: {fileID: 2537248801822581330}
+--- !u!114 &1622965618751092005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 514962277629169309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236e4cbd2533b1b4e96b0bd8c6019433, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieLoot
+  table: {fileID: 11400000, guid: e49636f989b8b794887e60c6e502447c, type: 2}
+  chance: 0.7
+  lifetime: 180
 --- !u!1 &747704994673454553
 GameObject:
   m_ObjectHideFlags: 0
@@ -1044,13 +1060,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b242cda32b7a8434e903ebbceb09bdf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieBody
-  swingDamage: 15
+  swingDamage: 20
   swingReach: 2.3
   swingAngle: 70
   bulletPrefab: {fileID: 5695339197688683901, guid: 40adc8498589daf4cb3a4d4f5c82a5bc, type: 3}
   muzzle: {fileID: 1147195878266448886}
   muzzleFlash: {fileID: 6482899406753120637}
-  bulletDamage: 8
+  bulletDamage: 11
   bulletSpeed: 30
   spread: 5
   bulletsPerShot: 1

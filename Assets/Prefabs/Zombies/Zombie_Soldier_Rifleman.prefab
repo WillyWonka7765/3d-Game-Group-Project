@@ -334,6 +334,7 @@ GameObject:
   - component: {fileID: 4650642625425670820}
   - component: {fileID: 8041288701400268654}
   - component: {fileID: 3782031554261094688}
+  - component: {fileID: 2362313598864565508}
   m_Layer: 7
   m_Name: Zombie_Soldier_Rifleman
   m_TagString: Untagged
@@ -418,7 +419,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6589d5794bfe64c4f9d461e53e5472d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 160
+  maxHealth: 220
   damageTakenMultiplier: 1
   onDied:
     m_PersistentCalls:
@@ -458,6 +459,21 @@ MonoBehaviour:
   bulletSpeed: 25
   shootSpread: 2
   animator: {fileID: 6543463989055328857}
+--- !u!114 &2362313598864565508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4251050364300916409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236e4cbd2533b1b4e96b0bd8c6019433, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieLoot
+  table: {fileID: 11400000, guid: bdaf0aebe7356b640b1d0373ff56441b, type: 2}
+  chance: 0.4
+  lifetime: 180
 --- !u!1 &8462703670025297277
 GameObject:
   m_ObjectHideFlags: 0
@@ -978,13 +994,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b242cda32b7a8434e903ebbceb09bdf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieBody
-  swingDamage: 15
+  swingDamage: 20
   swingReach: 2.3
   swingAngle: 70
   bulletPrefab: {fileID: 5695339197688683901, guid: 40adc8498589daf4cb3a4d4f5c82a5bc, type: 3}
   muzzle: {fileID: 1040976254847068505}
   muzzleFlash: {fileID: 8462703670025297277}
-  bulletDamage: 8
+  bulletDamage: 11
   bulletSpeed: 30
   spread: 3.5
   bulletsPerShot: 1

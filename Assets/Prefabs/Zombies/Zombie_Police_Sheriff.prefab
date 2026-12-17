@@ -521,6 +521,7 @@ GameObject:
   - component: {fileID: 4958081520243193539}
   - component: {fileID: 3962382532681624111}
   - component: {fileID: 5614529934007391850}
+  - component: {fileID: 908165709711891459}
   m_Layer: 7
   m_Name: Zombie_Police_Sheriff
   m_TagString: Untagged
@@ -605,7 +606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6589d5794bfe64c4f9d461e53e5472d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 80
+  maxHealth: 180
   damageTakenMultiplier: 1
   onDied:
     m_PersistentCalls:
@@ -645,6 +646,21 @@ MonoBehaviour:
   bulletSpeed: 25
   shootSpread: 2
   animator: {fileID: 9179985723001377736}
+--- !u!114 &908165709711891459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8904288491808811705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236e4cbd2533b1b4e96b0bd8c6019433, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieLoot
+  table: {fileID: 11400000, guid: 5b39526a0a368be49816dec985232dd1, type: 2}
+  chance: 0.5
+  lifetime: 180
 --- !u!1001 &3318952579733859929
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1017,13 +1033,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b242cda32b7a8434e903ebbceb09bdf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieBody
-  swingDamage: 15
+  swingDamage: 20
   swingReach: 2.3
   swingAngle: 70
   bulletPrefab: {fileID: 5695339197688683901, guid: 40adc8498589daf4cb3a4d4f5c82a5bc, type: 3}
   muzzle: {fileID: 3922182881345309852}
   muzzleFlash: {fileID: 664758618112296396}
-  bulletDamage: 18
+  bulletDamage: 24
   bulletSpeed: 30
   spread: 2.5
   bulletsPerShot: 1

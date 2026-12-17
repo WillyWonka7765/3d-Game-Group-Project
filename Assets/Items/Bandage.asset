@@ -19,4 +19,5 @@ MonoBehaviour:
   maxStack: 5
   value: 25
   effectAmount: 25
-  worldPrefab: {fileID: 7179277007650279394, guid: 894febd69e4345e4d89d180fb06d27f4, type: 3}
+  worldPrefab: {fileID: 2373520093279390120, guid: 069524749055b4c4b9eb72b91dbd524f, type: 3}
+  rarity: 0

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: Locket
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Ruby Locket
+  description: There is a photo inside. Best not to look.
+  icon: {fileID: 21300000, guid: ef85e68397284bc3911bbb192f5bf880, type: 3}
+  type: 4
+  maxStack: 1
+  value: 90
+  effectAmount: 0
+  worldPrefab: {fileID: 9086065038532906051, guid: d611f95a1b0937047891cf702fb05ae8, type: 3}
+  rarity: 1

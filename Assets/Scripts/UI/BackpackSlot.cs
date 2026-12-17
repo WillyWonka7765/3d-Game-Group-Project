@@ -15,6 +15,7 @@ public class BackpackSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
 
     int index;
     bool filled, isSelected, hovered;
+    Rarity rarity;
     Action<int> onClick;
     Action onUse;
 
@@ -29,6 +30,7 @@ public class BackpackSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
     {
         filled = stack != null && !stack.IsEmpty;
         isSelected = selected;
+        rarity = filled ? stack.item.rarity : Rarity.Common;
         icon.enabled = filled && stack.item.icon != null;
         if (icon.enabled) icon.sprite = stack.item.icon;
         amountText.text = filled && stack.amount > 1 ? stack.amount.ToString() : "";
@@ -36,8 +38,17 @@ public class BackpackSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
         Paint();
     }
 
-    void Paint() => background.color =
-        isSelected ? selectedColor : !filled ? emptyColor : hovered ? hoverColor : filledColor;
+    void Paint()
+    {
+        Color c = isSelected ? selectedColor : !filled ? emptyColor : hovered ? hoverColor : filledColor;
+        if (rarity > Rarity.Common) // better items tint their square
+        {
+            float a = c.a;
+            c = Color.Lerp(c, rarity.Color(), 0.35f);
+            c.a = a;
+        }
+        background.color = c;
+    }
 
     public void OnPointerClick(PointerEventData data)
     {

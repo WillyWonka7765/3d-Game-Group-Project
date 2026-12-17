@@ -13,7 +13,7 @@ public class ItemPickup : MonoBehaviour, IInteractable
     }
 
     public string GetPrompt() =>
-        item == null ? null : amount > 1 ? $"[E] Pick up {item.displayName} x{amount}" : $"[E] Pick up {item.displayName}";
+        item == null ? null : $"[E] Pick up {item.rarity.Paint(item.displayName)}{(amount > 1 ? " x" + amount : "")}";
 
     public void Interact(Interactor interactor)
     {

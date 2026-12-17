@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5622278885475224e940e1719270a0c6, type: 3}
+  m_Name: Zombie_Townsperson_Strong
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  entries:
+  - item: {fileID: 11400000, guid: 26fcfcff8d538b94dba406a0a813e845, type: 2}
+    min: 1
+    max: 2
+    weight: 40
+  - item: {fileID: 11400000, guid: c79f5006e66b61946bb8c7548b05fc31, type: 2}
+    min: 1
+    max: 2
+    weight: 40
+  - item: {fileID: 11400000, guid: 40ee8e0636542f24a9af2b83f50086e1, type: 2}
+    min: 1
+    max: 2
+    weight: 20

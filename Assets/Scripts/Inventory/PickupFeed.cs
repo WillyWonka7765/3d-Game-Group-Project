@@ -90,7 +90,7 @@ public class PickupFeed : MonoBehaviour
     {
         line.text.text = line.full
             ? $"Inventory full: {line.item.displayName}"
-            : $"+{line.amount} {line.item.displayName}";
+            : $"+{line.amount} {line.item.rarity.Paint(line.item.displayName)}";
         line.shownAt = Time.time;
         line.text.alpha = 1f;
     }

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: Watch
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Wristwatch
+  description: Stopped at 3:12, like every clock in town.
+  icon: {fileID: 21300000, guid: 98e5e0a74a1646e4aa03df9b7bd7afab, type: 3}
+  type: 4
+  maxStack: 1
+  value: 75
+  effectAmount: 0
+  worldPrefab: {fileID: 3413090713008106215, guid: 617f0c64c058d9f47bc74eb9806013f9, type: 3}
+  rarity: 1

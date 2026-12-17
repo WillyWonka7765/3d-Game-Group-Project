@@ -105,10 +105,10 @@ public class BackpackUI : MonoBehaviour
 
         itemIcon.sprite = s.item.icon;
         itemIcon.enabled = s.item.icon != null;
-        itemName.text = s.item.displayName;
+        itemName.text = s.item.rarity.Paint(s.item.displayName);
         itemAmount.text = $"x{s.amount}";
         itemDescription.text = s.item.description;
-        itemValue.text = $"Worth ${s.item.value} each";
+        itemValue.text = $"{s.item.rarity.Paint(s.item.rarity.Dots() + " " + s.item.rarity)}   Worth ${s.item.value} each";
         useButton.gameObject.SetActive(s.item.type == ItemType.Medical || s.item.type == ItemType.Battery);
         useButton.interactable = CanUseSelected();
         dropButton.interactable = s.item.worldPrefab != null;

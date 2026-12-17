@@ -23,6 +23,8 @@ public class ItemData : ScriptableObject
 
     [Tooltip("Prefab spawned when dropped. Needs a collider on the Interactable layer.")]
     public GameObject worldPrefab;
+
+    public Rarity rarity;
 }
 
 [Serializable]

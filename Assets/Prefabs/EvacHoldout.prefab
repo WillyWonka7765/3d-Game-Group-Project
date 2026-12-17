@@ -11676,7 +11676,7 @@ MonoBehaviour:
     speed: 3.355
   - time: 8
     zombie: {fileID: 4197958821279409146, guid: 004df1e16a1017543b5a6eaf4efb5dc8, type: 3}
-    count: 2
+    count: 1
     from: {fileID: 6337589065936480424}
     speed: 3.355
   - time: 16
@@ -11694,11 +11694,6 @@ MonoBehaviour:
     count: 1
     from: {fileID: 6337589065936480424}
     speed: 3.355
-  - time: 24
-    zombie: {fileID: 4197958821279409146, guid: 004df1e16a1017543b5a6eaf4efb5dc8, type: 3}
-    count: 1
-    from: {fileID: 6337589065936480424}
-    speed: 3.355
   - time: 30
     zombie: {fileID: 7374905356921761407, guid: 640272d3da142b84f85b3c5c4fce69bf, type: 3}
     count: 1
@@ -11706,21 +11701,21 @@ MonoBehaviour:
     speed: 5
   - time: 34
     zombie: {fileID: 7374905356921761407, guid: 640272d3da142b84f85b3c5c4fce69bf, type: 3}
-    count: 3
+    count: 1
     from: {fileID: 6337589065936480424}
     speed: 5
   maxAlive: 16
   extraWave:
     time: 0
     zombie: {fileID: 4197958821279409146, guid: 004df1e16a1017543b5a6eaf4efb5dc8, type: 3}
-    count: 2
+    count: 1
     from: {fileID: 6337589065936480424}
     speed: 3.355
   extraEvery: 8
   lastRush:
     time: 0
     zombie: {fileID: 7374905356921761407, guid: 640272d3da142b84f85b3c5c4fce69bf, type: 3}
-    count: 4
+    count: 2
     from: {fileID: 6337589065936480424}
     speed: 5
   clearDistance: 25

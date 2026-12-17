@@ -142,6 +142,7 @@ GameObject:
   - component: {fileID: 7040705439945639374}
   - component: {fileID: 7705449639102383123}
   - component: {fileID: 5820502534419909460}
+  - component: {fileID: 89224061655109591}
   m_Layer: 7
   m_Name: Zombie_Townsperson_Strong
   m_TagString: Untagged
@@ -224,7 +225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6589d5794bfe64c4f9d461e53e5472d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
+  maxHealth: 260
   damageTakenMultiplier: 1
   onDied:
     m_PersistentCalls:
@@ -264,6 +265,21 @@ MonoBehaviour:
   bulletSpeed: 25
   shootSpread: 2
   animator: {fileID: 7407557596320671978}
+--- !u!114 &89224061655109591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7683961447069309685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236e4cbd2533b1b4e96b0bd8c6019433, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieLoot
+  table: {fileID: 11400000, guid: d16cd9798a189ea4ca4f7f6419331f8f, type: 2}
+  chance: 0.35
+  lifetime: 180
 --- !u!1 &7687466690387293155
 GameObject:
   m_ObjectHideFlags: 0
@@ -661,7 +677,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b242cda32b7a8434e903ebbceb09bdf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieBody
-  swingDamage: 35
+  swingDamage: 50
   swingReach: 2.5
   swingAngle: 70
   bulletPrefab: {fileID: 0}
