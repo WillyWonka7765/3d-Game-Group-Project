@@ -47,6 +47,7 @@ public class KeyLock : SlowTask
     public static readonly List<KeyLock> All = new List<KeyLock>();
     public ItemData Key => key;
     public bool Locked { get; private set; } = true;
+    public bool Forcing => forcing;
     public string Thing => thing;
 
     Inventory bag;

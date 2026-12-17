@@ -41,6 +41,13 @@ public class Weapon : MonoBehaviour
     public int ReserveAmmo => inventory != null && ammoItem != null ? inventory.Count(ammoItem) : 0;
     public bool IsReloading { get; private set; }
     public int MagazineSize => magazineSize;
+    public float ReloadTime => reloadTime;
+    /// <summary>True when AmmoChanged is about another gun and not about a shot or a reload.</summary>
+    public bool Switching { get; private set; }
+    /// <summary>Set by HandMoves while the hands are doing something else: no shooting or reloading.</summary>
+    public bool HandsBusy { get; set; }
+    /// <summary>Guns loaded shell by shell take this long before the first and after the last one.</summary>
+    public const float ShellStart = 0.45f, ShellEnd = 0.55f;
     /// <summary>The gun in hand. Null until GunBelt sets one, which means the numbers above.</summary>
     public GunData Gun { get; private set; }
     public event Action AmmoChanged;
@@ -53,6 +60,7 @@ public class Weapon : MonoBehaviour
     {
         AmmoInMag = magazineSize;
         owner = transform.root.gameObject;
+        hitMask &= ~(1 << owner.layer); // your own bullets go past you
         if (cam == null) cam = Camera.main;
     }
 
@@ -61,7 +69,7 @@ public class Weapon : MonoBehaviour
 
     void Update()
     {
-        if (!input.FireHeld || IsReloading || controller.IsSprinting) return;
+        if (!input.FireHeld || IsReloading || HandsBusy || controller.IsSprinting) return;
         if (Time.time < nextFireTime) return;
 
         if (AmmoInMag <= 0)
@@ -146,10 +154,11 @@ public class Weapon : MonoBehaviour
         aimSpread = gun.aimSpread;
         noiseRadius = gun.noiseRadius;
 
-        // Listeners treat less ammo as a shot and more as a reload. Go up first, so a switch never looks like a shot.
-        AmmoInMag = int.MaxValue;
-        AmmoChanged?.Invoke();
+        // Listeners treat less ammo as a shot, so tell them this is not one
+        Switching = true;
         AmmoInMag = ammoInMag;
+        AmmoChanged?.Invoke();
+        Switching = false;
     }
 
     /// <summary>The numbers set on this component, as a gun. GunBelt uses it for the rifle.</summary>
@@ -172,8 +181,8 @@ public class Weapon : MonoBehaviour
 
     public void StartReload()
     {
-        if (IsReloading || AmmoInMag >= magazineSize || ReserveAmmo <= 0) return;
-        StartCoroutine(ReloadRoutine());
+        if (IsReloading || HandsBusy || AmmoInMag >= magazineSize || ReserveAmmo <= 0) return;
+        StartCoroutine(Gun != null && Gun.shellByShell ? ShellRoutine() : ReloadRoutine());
     }
 
     IEnumerator ReloadRoutine()
@@ -184,6 +193,28 @@ public class Weapon : MonoBehaviour
 
         int taken = inventory.Remove(ammoItem, magazineSize - AmmoInMag);
         AmmoInMag += taken;
+        IsReloading = false;
+        AmmoChanged?.Invoke();
+    }
+
+    // One shell at a time. Fire stops it, so you are never stuck with an empty gun
+    IEnumerator ShellRoutine()
+    {
+        IsReloading = true;
+        yield return new WaitForSeconds(ShellStart);
+        bool stop = false;
+        while (!stop && AmmoInMag < magazineSize && ReserveAmmo > 0)
+        {
+            for (float t = 0f; t < reloadTime && !stop; t += Time.deltaTime)
+            {
+                stop = input.FireHeld && AmmoInMag > 0;
+                yield return null;
+            }
+            if (stop) break;
+            AmmoInMag += inventory.Remove(ammoItem, 1);
+            AmmoChanged?.Invoke();
+        }
+        if (!stop) yield return new WaitForSeconds(ShellEnd);
         IsReloading = false;
         AmmoChanged?.Invoke();
     }

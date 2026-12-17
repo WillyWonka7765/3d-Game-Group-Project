@@ -22,6 +22,7 @@ public class GunBelt : MonoBehaviour
     int current;
 
     public int Current => current;
+    public Transform Model => models[current].transform;
     public string NameOf(int i) => guns[i].displayName;
     /// <summary>Not for the rifle, which has no item.</summary>
     public Sprite Icon(int i) => found[i - 1].item.icon;
@@ -77,6 +78,15 @@ public class GunBelt : MonoBehaviour
     {
         if (to == current || to < 0 || to >= guns.Length) return;
         if (!Has(to)) { Notice.Show($"You haven't found a {guns[to].displayName.ToLower()} yet."); return; }
+        if (HandMoves.Instance != null && HandMoves.Instance.isActiveAndEnabled)
+        {
+            if (!HandMoves.Instance.Busy && !weapon.IsReloading) HandMoves.Instance.ChangeGun(to, () => Swap(to));
+        }
+        else Swap(to);
+    }
+
+    void Swap(int to)
+    {
         ammo[current] = weapon.AmmoInMag;
         models[current].SetActive(false);
         current = to;
@@ -88,7 +98,7 @@ public class GunBelt : MonoBehaviour
     // Dropped the gun you were holding: back to the rifle
     void OnBagChanged()
     {
-        if (!Has(current)) Switch(0);
+        if (!Has(current)) Swap(0);
     }
 
     // The animations hold a rifle. Bend the left arm so the hand reaches this gun instead.

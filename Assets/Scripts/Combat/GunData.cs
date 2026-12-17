@@ -15,7 +15,9 @@ public class GunData : ScriptableObject
     [Tooltip("Bullets per shot. Damage is for each one.")]
     [Min(1)] public int pellets = 1;
     [Min(1)] public int magazineSize = 12;
+    [Tooltip("Seconds. For shell by shell: seconds for each one.")]
     public float reloadTime = 1.5f;
+    public bool shellByShell;
     [Tooltip("Degrees.")]
     public float hipSpread = 2.5f, aimSpread = 0.4f;
     [Tooltip("How far zombies hear a shot.")]

@@ -29,6 +29,11 @@ public class SurvivorAnimator : MonoBehaviour
     static readonly int FireId = Animator.StringToHash("Fire");
     const int RifleLayer = 1;
 
+    /// <summary>Set by HandMoves: the hands are doing something, so keep the rifle pose off.</summary>
+    public bool HandsBusy { get; set; }
+    /// <summary>Face where the camera looks, also without raising the rifle. For throwing.</summary>
+    public bool FaceCamera { get; set; }
+
     ThirdPersonController controller;
     PlayerInputReader input;
     PlayerJump jump;
@@ -73,7 +78,7 @@ public class SurvivorAnimator : MonoBehaviour
 
     void OnAmmoChanged()
     {
-        if (weapon.AmmoInMag < lastAmmo) // less ammo = a shot; more = a reload
+        if (weapon.AmmoInMag < lastAmmo && !weapon.Switching) // less ammo = a shot; more = a reload
         {
             if (raised < 0.05f) facing = transform.rotation;
             lastShot = Time.time;
@@ -92,13 +97,14 @@ public class SurvivorAnimator : MonoBehaviour
     void Update()
     {
         bool shooting = Time.time < lastShot + keepRifleUp;
-        bool rifleUp = (controller.IsAiming || shooting) && !controller.IsSprinting;
+        bool rifleUp = (controller.IsAiming || shooting) && !controller.IsSprinting && !HandsBusy;
+        bool faceCamera = rifleUp || FaceCamera;
         raised = Mathf.MoveTowards(raised, rifleUp ? 1f : 0f, raiseSpeed * Time.deltaTime);
         animator.SetLayerWeight(RifleLayer, Mathf.SmoothStep(0f, 1f, raised));
         recoil = Mathf.MoveTowards(recoil, 0f, 8f * Time.deltaTime);
 
         // Shooting from the hip: turn to face where the camera looks (aiming already does this)
-        if (rifleUp && !controller.IsAiming)
+        if (faceCamera && !controller.IsAiming)
         {
             Vector3 forward = cam.forward; forward.y = 0f;
             facing = Quaternion.Slerp(facing, Quaternion.LookRotation(forward), 15f * Time.deltaTime);
@@ -109,7 +115,7 @@ public class SurvivorAnimator : MonoBehaviour
         // While facing the camera, turn the legs toward the walking direction, or walk backward
         float turn = 0f, direction = 1f;
         Vector2 move = input.Move;
-        if (rifleUp && move.sqrMagnitude > 0.01f)
+        if (faceCamera && move.sqrMagnitude > 0.01f)
         {
             if (move.y < -0.1f) { direction = -1f; move = -move; }
             turn = Mathf.Clamp(Mathf.Atan2(move.x, move.y) * Mathf.Rad2Deg, -maxLegTurn, maxLegTurn);

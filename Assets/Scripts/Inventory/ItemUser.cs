@@ -16,7 +16,9 @@ public class ItemUser : MonoBehaviour
     void QuickHeal()
     {
         ItemData med = BestMedical();
-        if (med != null) Use(med);
+        if (med == null) return;
+        if (HandMoves.Instance == null) { Use(med); return; }
+        if (health != null && health.Current < health.Max) HandMoves.Instance.Heal(med, () => Use(med));
     }
 
     // The smallest one that heals you fully, or the biggest you have. Saves trauma kits for bad wounds.

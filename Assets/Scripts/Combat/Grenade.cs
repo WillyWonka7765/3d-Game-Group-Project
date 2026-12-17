@@ -13,6 +13,8 @@ public class Grenade : MonoBehaviour
     [SerializeField] GameObject explosionVfx;
 
     public GameObject Owner { get; set; }
+    /// <summary>Seconds left. Less than normal when it was held for a while first.</summary>
+    public float Fuse { get => fuseTime; set => fuseTime = value; }
 
     void Start() => Invoke(nameof(Explode), fuseTime);
 

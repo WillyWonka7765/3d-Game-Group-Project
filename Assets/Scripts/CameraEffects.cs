@@ -118,7 +118,7 @@ public class CameraEffects : MonoBehaviour
 
     void OnAmmoChanged()
     {
-        if (weapon.AmmoInMag < ammo) // less in the gun = it fired. More = it reloaded
+        if (weapon.AmmoInMag < ammo && !weapon.Switching) // less in the gun = it fired. More = it reloaded
         {
             shotTurn.Kick(new Vector3(-shotKick, 0f, Random.Range(-shotRoll, shotRoll)), 22f);
             shotMove.Kick(Vector3.back * shotPush, 22f);

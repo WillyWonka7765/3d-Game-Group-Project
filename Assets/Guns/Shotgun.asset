@@ -20,7 +20,8 @@ MonoBehaviour:
   range: 35
   pellets: 8
   magazineSize: 6
-  reloadTime: 2.6
+  reloadTime: 0.58
+  shellByShell: 1
   hipSpread: 5
   aimSpread: 3.4
   noiseRadius: 45

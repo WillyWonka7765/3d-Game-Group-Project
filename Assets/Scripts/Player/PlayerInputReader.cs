@@ -15,6 +15,7 @@ public class PlayerInputReader : MonoBehaviour
     public bool SprintHeld { get; private set; }
     public bool AimHeld { get; private set; }
     public bool FireHeld { get; private set; }
+    public bool GrenadeHeld { get; private set; }
 
     // One-shot presses
     public event Action ReloadPressed;
@@ -80,7 +81,7 @@ public class PlayerInputReader : MonoBehaviour
         if (!GameplayEnabled)
         {
             Move = Vector2.zero; Look = Vector2.zero;
-            SprintHeld = AimHeld = FireHeld = false;
+            SprintHeld = AimHeld = FireHeld = GrenadeHeld = false;
             return;
         }
 
@@ -89,6 +90,7 @@ public class PlayerInputReader : MonoBehaviour
         SprintHeld = sprint.IsPressed();
         AimHeld = aim.IsPressed();
         FireHeld = fire.IsPressed();
+        GrenadeHeld = grenade.IsPressed();
     }
 
     public void SetGameplayEnabled(bool enabled)

@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: FieldLoot
     second: {fileID: 2100000, guid: ad4516063620405c949985a7d5b5d245, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FieldLoot.001
+    second: {fileID: 2100000, guid: ad4516063620405c949985a7d5b5d245, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -67,7 +67,7 @@ public class GunEffects : MonoBehaviour
 
     void OnAmmoChanged()
     {
-        if (weapon.AmmoInMag < ammo) shotFrame = Time.frameCount; // less in the gun = it fired. More = it reloaded
+        if (weapon.AmmoInMag < ammo && !weapon.Switching) shotFrame = Time.frameCount; // less in the gun = it fired. More = it reloaded
         ammo = weapon.AmmoInMag;
     }
 
