@@ -44,6 +44,7 @@ public class RaidDeathScreen : MonoBehaviour
         deathPanel.SetActive(false);
         retryButton.onClick.AddListener(RetryRaid);
         mainMenuButton.onClick.AddListener(ReturnToMainMenu);
+        retryButton.GetComponentInChildren<TMP_Text>(true).text = "Go home";
     }
 
     private void OnEnable()
@@ -88,15 +89,15 @@ public class RaidDeathScreen : MonoBehaviour
         string unit = lostCount == 1 ? "item" : "items";
         lossText.text = lostCount == 0
             ? "Your pack was empty."
-            : $"You lost {lostCount} {unit} worth ${lostValue:N0}.";
+            : $"You lost {lostCount} {unit} worth ${lostValue:N0}.\nYour stash and money are safe.";
 
         deathPanel.SetActive(true);
         retryButton.Select();
     }
 
-    private void RetryRaid()
+    private void RetryRaid() // back to the safe house, to pack again
     {
-        LoadScene(gameObject.scene.path);
+        LoadScene(SafeHouse.ScenePath);
     }
 
     private void ReturnToMainMenu()

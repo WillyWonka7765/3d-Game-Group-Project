@@ -16,6 +16,14 @@ public class LootTable : ScriptableObject
 
     [SerializeField] Entry[] entries;
 
+    [Header("Crafting materials, on top of the normal loot")]
+    [SerializeField] LootTable extra;
+    [SerializeField, Range(0f, 1f)] float extraChance;
+
+    /// <summary>One more thing from the materials list, if there is one and you are lucky.</summary>
+    public ItemStack RollExtra(List<ItemStack> not = null) =>
+        extra != null && UnityEngine.Random.value < extraChance ? extra.Roll(not) : new ItemStack();
+
     /// <summary>Picks one thing from the list, skipping anything already in "not" (so a crate never holds two of the same).</summary>
     public ItemStack Roll(List<ItemStack> not = null)
     {

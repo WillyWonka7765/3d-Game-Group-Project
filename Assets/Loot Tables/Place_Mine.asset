@@ -16,7 +16,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: bc6230fde092a09498aaff0bc4d22bbd, type: 2}
     min: 20
     max: 35
-    weight: 30
+    weight: 18
   - item: {fileID: 11400000, guid: 40ee8e0636542f24a9af2b83f50086e1, type: 2}
     min: 1
     max: 2
@@ -57,3 +57,9 @@ MonoBehaviour:
     min: 1
     max: 1
     weight: 3
+  - item: {fileID: 11400000, guid: 9a1ec079aed86de4aa78d965b709f6cb, type: 2}
+    min: 10
+    max: 20
+    weight: 20
+  extra: {fileID: 11400000, guid: 3580ab9d774dd3f46943f35d6e2fab3c, type: 2}
+  extraChance: 0.75

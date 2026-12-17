@@ -40,7 +40,7 @@ public class HudScreens : MonoBehaviour
 
         Keyboard keys = Keyboard.current;
         if (keys == null) return;
-        if (keys.mKey.wasPressedThisFrame) Toggle(map);
+        if (keys.mKey.wasPressedThisFrame && SafeHouse.Current == null) Toggle(map); // it is a map of the forest
         else if (keys.escapeKey.wasPressedThisFrame && AnyOpen) Close();
     }
 

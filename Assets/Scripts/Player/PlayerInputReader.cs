@@ -25,11 +25,13 @@ public class PlayerInputReader : MonoBehaviour
     public event Action FlashlightPressed;
     public event Action CrouchPressed;
     public event Action HealPressed;
+    public event Action MeleePressed;
+    public bool MeleeHeld => melee.IsPressed();
 
     /// <summary>False while a menu (inventory) is open: gameplay input is ignored and the cursor is free.</summary>
     public bool GameplayEnabled { get; private set; } = true;
 
-    InputAction move, look, sprint, aim, fire, reload, grenade, interact, inventory, flashlight, crouch, heal;
+    InputAction move, look, sprint, aim, fire, reload, grenade, interact, inventory, flashlight, crouch, heal, melee;
     InputAction[] all;
 
     void Awake()
@@ -52,6 +54,7 @@ public class PlayerInputReader : MonoBehaviour
         flashlight = Button("Flashlight", "<Keyboard>/f");
         crouch     = Button("Crouch",     "<Keyboard>/leftCtrl");
         heal       = Button("Heal",       "<Keyboard>/h");
+        melee      = Button("Melee",      "<Keyboard>/v");
 
         // Gameplay-only presses
         reload.performed     += _ => { if (GameplayEnabled) ReloadPressed?.Invoke(); };
@@ -60,11 +63,12 @@ public class PlayerInputReader : MonoBehaviour
         flashlight.performed += _ => { if (GameplayEnabled) FlashlightPressed?.Invoke(); };
         crouch.performed     += _ => { if (GameplayEnabled) CrouchPressed?.Invoke(); };
         heal.performed       += _ => { if (GameplayEnabled) HealPressed?.Invoke(); };
+        melee.performed      += _ => { if (GameplayEnabled) MeleePressed?.Invoke(); };
 
         // Works in both modes so Tab can close the inventory too
         inventory.performed  += _ => InventoryPressed?.Invoke();
 
-        all = new[] { move, look, sprint, aim, fire, reload, grenade, interact, inventory, flashlight, crouch, heal };
+        all = new[] { move, look, sprint, aim, fire, reload, grenade, interact, inventory, flashlight, crouch, heal, melee };
     }
 
     static InputAction Button(string name, string binding) =>

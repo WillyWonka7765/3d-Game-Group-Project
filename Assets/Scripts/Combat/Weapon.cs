@@ -211,6 +211,13 @@ public class Weapon : MonoBehaviour
         StartCoroutine(Gun != null && Gun.shellByShell ? ShellRoutine() : ReloadRoutine());
     }
 
+    /// <summary>Stop halfway, because something else is needed more.</summary>
+    public void CancelReload()
+    {
+        StopAllCoroutines();
+        IsReloading = false;
+    }
+
     IEnumerator ReloadRoutine()
     {
         IsReloading = true;

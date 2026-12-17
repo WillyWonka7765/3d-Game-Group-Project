@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Rifle Ammo
   description: Goes into your rifle when you reload.
-  icon: {fileID: 21300000, guid: 8352c5a8eb62cc34985f71a71bea52d4, type: 3}
+  icon: {fileID: 21300000, guid: 68b822e41549cc444b7b45044d0ca29e, type: 3}
   type: 0
   maxStack: 50
+  slotsPerStack: 1
   value: 1
   effectAmount: 0
   worldPrefab: {fileID: 8191305478092267695, guid: 69d00487a29578c49be238afb6fee55e, type: 3}

@@ -22,6 +22,13 @@ public class ItemPickup : MonoBehaviour, IInteractable
         else amount = leftover; // inventory full: keep the rest on the ground
     }
 
+    /// <summary>Moves it into a container, such as the stash at home.</summary>
+    public void PutIn(Inventory box)
+    {
+        amount = box.Add(item, amount);
+        if (amount <= 0) Destroy(gameObject);
+    }
+
     /// <summary>Spawns a pickup in the world (used for dropping and enemy loot).</summary>
     public static ItemPickup Spawn(ItemData item, int amount, Vector3 position)
     {

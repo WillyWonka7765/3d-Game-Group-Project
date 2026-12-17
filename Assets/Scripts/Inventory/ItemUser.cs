@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// On the player. Uses consumables (medkits, batteries). H = quick-heal with the first medical item.
+/// On the player. Uses consumables (medkits, batteries). Hotbar decides when. Scenes without one heal straight away with H.
 /// </summary>
 public class ItemUser : MonoBehaviour
 {
@@ -15,10 +15,9 @@ public class ItemUser : MonoBehaviour
 
     void QuickHeal()
     {
+        if (Hotbar.Current != null) return;
         ItemData med = BestMedical();
-        if (med == null) return;
-        if (HandMoves.Instance == null) { Use(med); return; }
-        if (health != null && health.Current < health.Max) HandMoves.Instance.Heal(med, () => Use(med));
+        if (med != null) Use(med);
     }
 
     // The smallest one that heals you fully, or the biggest you have. Saves trauma kits for bad wounds.

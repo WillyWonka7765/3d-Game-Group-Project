@@ -10,35 +10,40 @@ public partial class HandMoves
 
     // ---------------------------------------------------------------- healing
 
-    /// <summary>Plays the right healing move and calls heal at the moment it works. False = the hands are busy.</summary>
+    /// <summary>Plays the right healing move with what is in the hand and calls heal at the moment it works. False = the hands are busy.</summary>
     public bool Heal(ItemData item, Action heal)
     {
-        if (move != null || !weapon.isActiveAndEnabled || weapon.IsReloading) return false;
+        if (move != null || carried == null || !weapon.isActiveAndEnabled) return false;
         Move m = item.effectAmount >= 50f ? UseTraumaKit(heal) : UseBandage(heal);
-        m.keepGoing = () => !input.FireHeld && !input.SprintHeld; // shooting or running away stops it, and nothing is used up
+        m.keepGoing = () => !(input.SprintHeld && input.Move.sqrMagnitude > 0.01f); // running away stops it, and nothing is used up
         m.stopped = DropHeld;
+        healing = m;
         Play(m);
         return true;
     }
 
+    Move healing;
+
+    /// <summary>Another slot was picked: forget about the bandage.</summary>
+    public void StopHealing()
+    {
+        if (move != null && move == healing) Stop();
+    }
+
     Move UseBandage(Action heal)
     {
-        const float WrapFrom = 0.95f, WrapTo = 2.15f;
-        GameObject roll = null, wrap = null;
-        var m = new Move { name = "Bandage", length = 3.15f, leftFirst = true };
-        PutGunAway(m);
+        const float WrapFrom = 0.5f, WrapTo = 1.7f;
+        GameObject roll = UseCarried(), wrap = null;
+        var m = new Move { name = "Bandage", length = 2.45f, leftFirst = true };
 
         // The left arm comes up across the body and stays there
         Vector3 armF = V(0.85f, 0.2f, 0.45f), armP = V(0.1f, -0.45f, -1f);
-        m.L(0f, From.Body, V(-0.16f, 1.1f, 0.26f), V(0.4f, -0.1f, 1f), V(0.8f, -0.5f, 0f), 0.35f)
-         .L(0.7f, From.Body, V(0.02f, 1.2f, 0.37f), armF, armP, 0.75f)
+        m.L(0.38f, From.Body, V(0.02f, 1.2f, 0.37f), armF, armP, 0.75f)
          .L(WrapTo, From.Body, V(0.02f, 1.2f, 0.37f), armF, armP, 0.8f)
-         .L(2.3f, From.Body, V(-0.01f, 1.22f, 0.36f), armF, armP, 0.95f, true)    // makes a fist while it is pulled tight
-         .L(2.62f, From.Body, V(0f, 1.2f, 0.37f), armF, armP, 0.4f)
-         .L(3.1f, From.Body, V(-0.16f, 1.1f, 0.28f), V(0.4f, -0.1f, 1f), V(0.8f, -0.5f, 0f), 0.35f);
+         .L(1.85f, From.Body, V(-0.01f, 1.22f, 0.36f), armF, armP, 0.95f, true)    // makes a fist while it is pulled tight
+         .L(2.15f, From.Body, V(0f, 1.2f, 0.37f), armF, armP, 0.4f)
+         .L(2.45f, From.Body, V(-0.16f, 1.1f, 0.28f), V(0.4f, -0.1f, 1f), V(0.8f, -0.5f, 0f), 0.35f);
 
-        m.R(0.5f, From.Body, V(0.2f, 0.98f, 0.1f), V(-0.1f, -1f, 0.1f), V(-1f, 0f, 0f), 0.25f, true)
-         .R(0.6f, From.Body, V(0.2f, 0.98f, 0.1f), V(-0.1f, -1f, 0.1f), V(-1f, 0f, 0f), 0.6f);
         const int Steps = 12; // three times around the forearm, from the elbow to the wrist
         for (int i = 0; i <= Steps; i++)
         {
@@ -46,26 +51,25 @@ public partial class HandMoves
             Vector3 around = V(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
             m.R(Mathf.Lerp(WrapFrom, WrapTo, done), From.LeftArm, around * 0.085f + V(0f, 0f, 0.08f + done * 0.11f), V(0f, 0f, -1f) - around * 0.45f, V(0f, -0.35f, 0f) - around, 0.6f);
         }
-        m.R(2.32f, From.LeftArm, V(0.12f, 0.2f, 0.2f), V(-0.3f, -0.5f, -1f), V(-0.4f, -1f, 0f), 0.8f, true)      // pull it tight
-         .R(2.5f, From.LeftArm, V(0.01f, 0.06f, 0.14f), V(0f, -0.2f, -1f), V(0f, -1f, 0f), 0.35f, true)         // press it down
-         .R(2.62f, From.LeftArm, V(0.01f, 0.055f, 0.12f), V(0f, -0.2f, -1f), V(0f, -1f, 0f), 0.35f, true);
-        TakeGun(m, 2.65f);
+        m.R(1.87f, From.LeftArm, V(0.12f, 0.2f, 0.2f), V(-0.3f, -0.5f, -1f), V(-0.4f, -1f, 0f), 0.8f, true)      // pull it tight
+         .R(2.05f, From.LeftArm, V(0.01f, 0.06f, 0.14f), V(0f, -0.2f, -1f), V(0f, -1f, 0f), 0.35f, true)         // press it down
+         .R(2.17f, From.LeftArm, V(0.01f, 0.055f, 0.12f), V(0f, -0.2f, -1f), V(0f, -1f, 0f), 0.35f, true);
+        AtPouch(m, 2.45f, 0.25f);
 
-        m.Bend(0f, Vector3.zero, Vector3.zero).Bend(0.4f, V(4f, 10f, -2f), V(10f, 4f, 0f)).Bend(0.9f, V(9f, -4f, 0f), V(24f, -6f, 4f))
-         .Bend(WrapTo, V(9f, -4f, 0f), V(24f, -4f, 5f)).Bend(2.32f, V(5f, 4f, 0f), V(18f, -2f, -4f)).Bend(2.6f, V(8f, 0f, 0f), V(20f, -4f, 0f)).Bend(3.1f, Vector3.zero, Vector3.zero);
+        m.Bend(0f, Vector3.zero, Vector3.zero).Bend(0.45f, V(9f, -4f, 0f), V(24f, -6f, 4f))
+         .Bend(WrapTo, V(9f, -4f, 0f), V(24f, -4f, 5f)).Bend(1.87f, V(5f, 4f, 0f), V(18f, -2f, -4f)).Bend(2.15f, V(8f, 0f, 0f), V(20f, -4f, 0f)).Bend(2.45f, Vector3.zero, Vector3.zero);
 
-        m.On(0.56f, () => { Sound("Pouch", 0.6f); roll = Hold(right, bandageRoll, V(0f, 0.015f, 0.01f), Quaternion.identity); })
-         .On(WrapFrom, () =>
+        m.On(WrapFrom, () =>
          {
              Sound("Wrap");
              wrap = Instantiate(bandageWrap);
              held.Add(wrap);
              wrap.transform.SetParent(left.lower, true);
          })
-         .On(1.35f, () => Sound("Wrap")).On(1.75f, () => Sound("Wrap"))
-         .On(2.26f, () => Sound("Cloth_Tight"))
-         .On(2.36f, () => PutAway(roll))
-         .On(2.5f, () =>
+         .On(0.9f, () => Sound("Wrap")).On(1.3f, () => Sound("Wrap"))
+         .On(1.81f, () => Sound("Cloth_Tight"))
+         .On(1.91f, () => PutAway(roll))
+         .On(2.05f, () =>
          {
              heal();
              if (wrapOnArm != null) Destroy(wrapOnArm);
@@ -74,7 +78,7 @@ public partial class HandMoves
          });
         tick = () =>
         {
-            if (wrap == null || clock > 2.5f) return;
+            if (wrap == null || clock > 2.05f) return;
             Vector3 bone = left.hand.position - left.lower.position;
             wrap.transform.SetPositionAndRotation(left.lower.position + bone * 0.3f, Quaternion.LookRotation(bone, player.up));
             float on = Mathf.Clamp01((clock - WrapFrom) / (WrapTo - WrapFrom));
@@ -96,19 +100,19 @@ public partial class HandMoves
         Quaternion lidShut = Quaternion.identity;
         Transform thigh = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg), knee = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
         aimPoint = null; // the target is the leg
-        var m = new Move { name = "Trauma kit", length = 4.2f };
+        var m = new Move { name = "Trauma kit", length = 3.6f };
         kneel = true;
-        PutGunAway(m);
+        GameObject inRight = UseCarried();
 
         Vector3 kitAt = V(-0.1f, 1.07f, 0.4f), trayF = V(0.45f, 0f, 1f), trayP = V(0f, 1f, 0f);
-        m.L(0f, From.Body, V(-0.16f, 1.1f, 0.26f), V(0.4f, -0.1f, 1f), V(0.8f, -0.5f, 0f), 0.35f)
-         .L(0.35f, From.Body, V(-0.24f, 0.98f, -0.08f), V(0f, -0.5f, -0.6f), V(0.5f, 0.5f, -0.5f), 0.3f)
+        m.L(0.35f, From.Body, V(0.03f, 1.07f, 0.36f), trayF, trayP, 0.2f) // the left hand takes it over
          .L(0.8f, From.Body, kitAt, trayF, trayP, 0.15f)
          .L(2.9f, From.Body, kitAt, trayF, trayP, 0.15f)
          .L(3.2f, From.Body, kitAt + V(-0.14f, -0.12f, -0.02f), V(-0.2f, -0.3f, 1f), V(-0.8f, 0.4f, 0f), 0.1f) // tip it away
          .L(3.6f, From.Body, V(-0.16f, 1.1f, 0.28f), V(0.4f, -0.1f, 1f), V(0.8f, -0.5f, 0f), 0.35f);
 
-        m.R(0.8f, From.Body, V(0.1f, 1.24f, 0.3f), V(-0.6f, -0.2f, 1f), V(-0.2f, -1f, 0f), 0.3f)
+        m.R(0.35f, From.Body, V(0.08f, 1.08f, 0.36f), V(-0.35f, 0f, 1f), V(0f, 1f, 0f), 0.2f)
+         .R(0.8f, From.Body, V(0.1f, 1.24f, 0.3f), V(-0.6f, -0.2f, 1f), V(-0.2f, -1f, 0f), 0.3f)
          .R(1f, From.Body, V(-0.04f, 1.22f, 0.3f), V(-0.5f, -0.3f, 1f), V(-0.2f, -1f, 0.2f), 0.4f)
          .R(1.22f, From.Body, V(-0.04f, 1.36f, 0.4f), V(-0.4f, 0.4f, 1f), V(-0.2f, -0.7f, 0.8f), 0.2f)    // lid up
          .R(1.45f, From.Body, V(-0.06f, 1.2f, 0.38f), V(-0.4f, -1f, 0.5f), V(-0.8f, 0f, -0.3f), 0.2f, true) // reach in
@@ -119,7 +123,7 @@ public partial class HandMoves
          .R(2.72f, From.Target, V(0f, 0.1f, 0f), V(-0.25f, -0.05f, 1f), V(-1f, 0f, -0.2f), 0.95f, true)
          .R(2.9f, From.Body, V(0.28f, 1.14f, 0.3f), V(0.3f, 0.1f, 1f), V(-1f, -0.2f, 0.2f), 0.9f)
          .R(3.05f, From.Body, V(0.36f, 1.08f, 0.2f), V(0.6f, -0.2f, 0.7f), V(-0.4f, -1f, 0f), 0.1f);        // throw it away
-        TakeGun(m, 3.7f);
+        AtPouch(m, 3.5f, 0.25f);
 
         m.Bend(0f, Vector3.zero, Vector3.zero).Bend(0.35f, V(4f, -8f, 0f), V(6f, -8f, 0f)).Bend(0.9f, V(8f, -4f, 0f), V(24f, -8f, 0f)).Bend(1.6f, V(8f, -4f, 0f), V(26f, -8f, 0f))
          .Bend(1.95f, V(10f, 6f, 0f), V(26f, 10f, 0f)).Bend(2.12f, V(16f, 6f, 2f), V(26f, 8f, -6f)).Bend(2.35f, V(6f, 4f, 0f), V(-14f, 0f, 5f)) // head back: that hurt
@@ -128,6 +132,7 @@ public partial class HandMoves
         m.On(0.36f, () =>
          {
              Sound("Pouch");
+             PutAway(inRight);
              kit = Hold(left, traumaKit, V(0f, -0.015f, 0f), Quaternion.Euler(0f, 205f, 0f), 0.78f);
              lid = kit.transform.Find("Lid");
              if (lid != null) lidShut = lid.localRotation;
@@ -146,59 +151,34 @@ public partial class HandMoves
         return m;
     }
 
-    // Start of a move that needs both hands
-    void PutGunAway(Move m)
-    {
-        Ready(m, 0f);
-        AtHolster(m, 0.24f, belt.Current == 1);
-        m.On(0.05f, () => Sound("Cloth", 0.7f)).On(0.23f, () => GunTo(Holster));
-    }
-
-    // End of it
-    void TakeGun(Move m, float t)
-    {
-        bool onHip = belt.Current == 1;
-        AtHolster(m, t + 0.22f, onHip);
-        Ready(m, t + 0.48f);
-        m.On(t + 0.2f, () => { GunTo(hand); Sound("Gun_Ready", 0.6f); });
-    }
-
     // ---------------------------------------------------------------- grenades (GrenadeThrower decides when)
 
     GameObject grenade;
     /// <summary>Where the grenade in the hand is.</summary>
     public Vector3 GrenadeAt => grenade != null ? grenade.transform.position : right.grip.position;
 
-    /// <summary>Take out a grenade, pull the pin and hold it up, ready to throw. armed is called when the lever flies off.</summary>
+    /// <summary>Pull the pin of the grenade in the hand and hold it up, ready to throw. armed is called when the lever flies off.</summary>
     public bool DrawGrenade(Action pinOut, Action armed, Action stopped)
     {
-        if (move != null || !weapon.isActiveAndEnabled || weapon.IsReloading) return false;
+        if (move != null || carried == null || !weapon.isActiveAndEnabled) return false;
         GameObject pin = null;
-        var m = new Move { name = "Grenade", length = 1.12f, stay = true };
-        PutGunAway(m);
+        var m = new Move { name = "Grenade", length = 0.7f, stay = true };
+        grenade = UseCarried();
 
         Vector3 showF = V(-0.55f, 0.35f, 1f), showP = V(-0.85f, 0.1f, -0.45f);
-        m.R(0.4f, From.Body, V(0.22f, 0.97f, 0.08f), V(-0.1f, -1f, 0.1f), V(-1f, 0f, 0f), 0.25f, true)
-         .R(0.48f, From.Body, V(0.22f, 0.97f, 0.08f), V(-0.1f, -1f, 0.1f), V(-1f, 0f, 0f), 0.62f)
-         .R(0.7f, From.Body, V(0.1f, 1.25f, 0.34f), showF, showP, 0.66f, true)
-         .R(0.82f, From.Body, V(0.13f, 1.26f, 0.33f), showF, showP, 0.66f, true)
-         .R(1.12f, From.Body, V(0.33f, 1.55f, -0.1f), V(-0.1f, 1f, -0.35f), V(-0.2f, 0.3f, 1f), 0.66f);
+        m.R(0.26f, From.Body, V(0.1f, 1.25f, 0.34f), showF, showP, 0.66f, true)
+         .R(0.38f, From.Body, V(0.13f, 1.26f, 0.33f), showF, showP, 0.66f, true)
+         .R(0.68f, From.Body, V(0.33f, 1.55f, -0.1f), V(-0.1f, 1f, -0.35f), V(-0.2f, 0.3f, 1f), 0.66f);
 
-        m.L(0f, From.Body, V(-0.16f, 1.1f, 0.26f), V(0.4f, -0.1f, 1f), V(0.8f, -0.5f, 0f), 0.35f)
-         .L(0.66f, From.RightHand, V(0.075f, 0.03f, 0.03f), V(-0.35f, -0.6f, 0.3f), V(-0.8f, 0.5f, 0.2f), 0.5f, true)
-         .L(0.74f, From.RightHand, V(0.075f, 0.03f, 0.03f), V(-0.35f, -0.6f, 0.3f), V(-0.8f, 0.5f, 0.2f), 0.85f, true)
-         .L(0.9f, From.Body, V(-0.2f, 1.27f, 0.3f), V(0.6f, 0.2f, 0.8f), V(0.6f, -0.3f, -0.5f), 0.8f)     // rip the pin out
-         .L(1.12f, From.Body, V(-0.15f, 1.43f, 0.5f), V(0.05f, 0.2f, 1f), V(0.3f, -1f, 0.1f), 0.12f);      // point at the target
+        m.L(0.24f, From.RightHand, V(0.075f, 0.03f, 0.03f), V(-0.35f, -0.6f, 0.3f), V(-0.8f, 0.5f, 0.2f), 0.5f, true)
+         .L(0.32f, From.RightHand, V(0.075f, 0.03f, 0.03f), V(-0.35f, -0.6f, 0.3f), V(-0.8f, 0.5f, 0.2f), 0.85f, true)
+         .L(0.48f, From.Body, V(-0.2f, 1.27f, 0.3f), V(0.6f, 0.2f, 0.8f), V(0.6f, -0.3f, -0.5f), 0.8f)     // rip the pin out
+         .L(0.7f, From.Body, V(-0.15f, 1.43f, 0.5f), V(0.05f, 0.2f, 1f), V(0.3f, -1f, 0.1f), 0.12f);      // point at the target
 
-        m.Bend(0f, Vector3.zero, Vector3.zero).Bend(0.4f, V(3f, 10f, 2f), V(10f, 2f, 0f)).Bend(0.72f, V(5f, 0f, 0f), V(20f, -2f, 0f)).Bend(0.88f, V(2f, 6f, 0f), V(10f, -4f, 0f))
-         .Bend(1.12f, V(-5f, 32f, 4f), V(2f, -26f, 0f));
+        m.Bend(0f, Vector3.zero, Vector3.zero).Bend(0.28f, V(5f, 0f, 0f), V(20f, -2f, 0f)).Bend(0.45f, V(2f, 6f, 0f), V(10f, -4f, 0f))
+         .Bend(0.7f, V(-5f, 32f, 4f), V(2f, -26f, 0f));
 
-        m.On(0.45f, () =>
-         {
-             Sound("Pouch", 0.6f);
-             grenade = Hold(right, grenadeInHand, V(0f, 0.012f, 0.012f), Quaternion.LookRotation(Vector3.down, Vector3.right));
-         })
-         .On(0.76f, () =>
+        m.On(0.34f, () =>
          {
              Sound("Pin");
              pinOut();
@@ -208,8 +188,8 @@ public partial class HandMoves
              pin = p.gameObject;
              held.Add(pin);
          })
-         .On(1f, () => LetGo(pin, player.TransformDirection(V(-0.8f, 0.3f, 0.4f))))
-         .On(1.1f, () =>
+         .On(0.58f, () => LetGo(pin, player.TransformDirection(V(-0.8f, 0.3f, 0.4f))))
+         .On(0.68f, () =>
          {
              Sound("Lever");
              Transform lever = grenade.transform.Find("Lever");
@@ -231,7 +211,7 @@ public partial class HandMoves
     {
         throwing = true;
         bool gone = false;
-        var m = new Move { name = "Throw", length = 1.05f };
+        var m = new Move { name = "Throw", length = 0.62f };
         m.R(0.09f, From.Body, V(0.34f, 1.56f, -0.2f), V(-0.1f, 0.9f, -0.6f), V(-0.2f, 0.5f, 1f), 0.7f, true)
          .R(0.2f, From.Body, V(0.2f, 1.74f, 0.3f), V(0f, 1f, 0.35f), V(-0.1f, -0.2f, 1f), 0.45f)
          .R(0.28f, From.Body, V(0.06f, 1.5f, 0.54f), V(-0.1f, 0.1f, 1f), V(-0.2f, -1f, 0.1f), 0.1f)
@@ -242,7 +222,6 @@ public partial class HandMoves
          .L(0.6f, From.Body, V(-0.2f, 1.08f, 0.22f), V(0.3f, -0.3f, 1f), V(0.8f, -0.4f, 0f), 0.35f);
         m.Bend(0f, V(-5f, 32f, 4f), V(2f, -26f, 0f)).Bend(0.08f, V(-9f, 38f, 5f), V(4f, -30f, 0f)).Bend(0.24f, V(18f, -26f, -3f), V(-10f, 20f, 0f))
          .Bend(0.42f, V(20f, -28f, -3f), V(-12f, 20f, 0f)).Bend(0.75f, Vector3.zero, Vector3.zero);
-        TakeGun(m, 0.57f);
         m.On(0.12f, () => Sound("Throw")).On(0.23f, () => { gone = true; release(); PutAway(grenade); grenade = null; });
         m.stopped = () => { if (!gone) release(); DropHeld(); };
         Play(m);
@@ -305,7 +284,7 @@ public partial class HandMoves
     }
 
     // The gun hand keeps the gun, low and out of the way
-    static void LowGun(Move m) => m.Gun(0f, V(0.31f, 1.02f, 0.08f), V(0.05f, -0.65f, 1f), V(0.1f, 1f, 0.6f));
+    void LowGun(Move m) { if (Holding == Carry.Gun) m.Gun(0f, V(0.31f, 1.02f, 0.08f), V(0.05f, -0.65f, 1f), V(0.1f, 1f, 0.6f)); }
 
     void AimAt(Transform thing)
     {
@@ -385,7 +364,7 @@ public partial class HandMoves
         AimAt(door.transform);
         kneel = false;
         var m = new Move { name = "Force", length = 0.9f, keepGoing = () => door != null && door.Working };
-        m.Gun(0f, V(0.16f, 1.2f, 0.12f), V(-0.8f, 0.5f, 0.5f), V(0.3f, 1f, 0f)).Gun(0.42f, V(0.16f, 1.22f, 0.06f), V(-0.8f, 0.6f, 0.4f), V(0.3f, 1f, 0f))
+        if (Holding == Carry.Gun) m.Gun(0f, V(0.16f, 1.2f, 0.12f), V(-0.8f, 0.5f, 0.5f), V(0.3f, 1f, 0f)).Gun(0.42f, V(0.16f, 1.22f, 0.06f), V(-0.8f, 0.6f, 0.4f), V(0.3f, 1f, 0f))
          .Gun(0.56f, V(0.12f, 1.22f, 0.26f), V(-0.9f, 0.4f, 0.4f), V(0.3f, 1f, 0f), true).Gun(0.9f, V(0.16f, 1.2f, 0.12f), V(-0.8f, 0.5f, 0.5f), V(0.3f, 1f, 0f));
         Vector3 f = V(0.15f, 1f, 0.25f), p = V(0f, -0.2f, 1f);
         m.L(0f, From.Target, V(0f, 0.15f, -0.1f), f, p, 0.1f).L(0.4f, From.Target, V(0f, 0.16f, -0.32f), f, p, 0.2f).L(0.56f, From.Target, V(0f, 0.14f, 0f), f, p, 0.05f, true)
@@ -417,7 +396,7 @@ public partial class HandMoves
         m.left.Add(Can(0.65f, up, level, true)); m.left.Add(Can(1.1f, over, Quaternion.Euler(45f, 0f, 0f), true)); m.left.Add(Can(1.4f, over, tipped, true));
         m.Bend(0f, Vector3.zero, Vector3.zero).Bend(0.7f, V(-4f, 0f, 0f), V(10f, 0f, 0f)).Bend(1.4f, V(14f, 0f, 0f), V(16f, 0f, 0f));
         m.On(0.5f, () => can = fuelCan == null ? null : Hold(right, fuelCan, V(0f, 0.2f, 0f), Quaternion.LookRotation(Vector3.right, Vector3.down), 0.85f));
-        m.done = m.stopped = () => { DropHeld(); GunTo(hand); };
+        m.done = m.stopped = () => { DropHeld(); Rearm(); };
         Play(m);
     }
 

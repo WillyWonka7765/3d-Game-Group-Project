@@ -54,7 +54,7 @@ public class ThirdPersonController : MonoBehaviour
     void Update()
     {
         Vector2 move = input.Move;
-        IsAiming = input.AimHeld;
+        IsAiming = input.AimHeld && !Hotbar.HoldingItem;
         // Holding Fire cancels sprint so you can shoot, and keeps you facing the crosshair
         if (input.FireHeld) faceCameraUntil = Time.time + faceAfterShotTime;
         bool faceCamera = IsAiming || Time.time < faceCameraUntil;

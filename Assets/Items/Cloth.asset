@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: Cloth
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Cloth
+  description: Clean enough. Used at the workbench for bandages.
+  icon: {fileID: 21300000, guid: 94ae7fdcbf7211c429a6c0c14505009b, type: 3}
+  type: 5
+  maxStack: 10
+  slotsPerStack: 1
+  value: 5
+  effectAmount: 0
+  worldPrefab: {fileID: 5394366424062896604, guid: 9b8d9dbfb6d2d814890a82b2d2929eac, type: 3}
+  rarity: 0

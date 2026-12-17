@@ -172,6 +172,12 @@ public partial class HandMoves : MonoBehaviour
     void Play(Move m)
     {
         if (move != null) EndMove(false);
+        if (weight <= 0.01f && carryWeight > 0.01f) // holding something: start from where the arms are now
+        {
+            Remember(left);
+            Remember(right);
+            weight = 1f;
+        }
         if (weight > 0.01f) // flow on from the pose we are in
         {
             FlowFrom(left, m.left);
@@ -181,6 +187,12 @@ public partial class HandMoves : MonoBehaviour
         clock = 0f;
         nextEvent = 0;
         m.events.Sort((a, b) => a.time.CompareTo(b.time));
+    }
+
+    void Remember(Arm a)
+    {
+        a.lastAt = ToBody(a.hand.position);
+        a.lastTurn = Quaternion.Inverse(player.rotation) * a.hand.rotation;
     }
 
     static void FlowFrom(Arm a, List<Key> keys)
@@ -201,7 +213,7 @@ public partial class HandMoves : MonoBehaviour
     {
         if (move != null) EndMove(false);
         DropHeld();
-        if (weapon.isActiveAndEnabled) GunTo(hand);
+        Rearm();
     }
 
     void EndMove(bool finished)
@@ -217,8 +229,10 @@ public partial class HandMoves : MonoBehaviour
         if (!weapon.isActiveAndEnabled)
         {
             if (move != null) { EndMove(false); DropHeld(); }
-            weight = 0f;
+            weight = carryWeight = 0f;
             gunMove = 1f;
+            HideCarried();
+            Holding = Carry.Gun; // whoever turned it off has the gun and puts it back in the hand
             weapon.HandsBusy = body.HandsBusy = false;
             return;
         }
@@ -236,7 +250,8 @@ public partial class HandMoves : MonoBehaviour
             }
         }
         weight = Mathf.MoveTowards(weight, move != null ? 1f : 0f, Time.deltaTime / (move != null ? 0.16f : 0.24f));
-        weapon.HandsBusy = body.HandsBusy = move != null || gunT.parent != hand;
+        weapon.HandsBusy = body.HandsBusy = move != null || gunT.parent != hand || !belt.Armed;
+        UpdateCarry();
         Vector3 going = feet.velocity; going.y = 0f;
         if (move != null && kneel && going.sqrMagnitude < 0.3f) animator.SetBool(CrouchId, true); // the controller sets it back every frame
         MoveGun();
@@ -252,7 +267,7 @@ public partial class HandMoves : MonoBehaviour
         gunMove = 0f;
     }
 
-    Transform Holster => belt.Current == 1 ? hip : back;
+    Transform Holster => belt.Current == GunBelt.Pistol ? hip : back;
 
     void MoveGun()
     {
@@ -274,13 +289,13 @@ public partial class HandMoves : MonoBehaviour
         spineLean = Vector3.Lerp(spineLean, spine, ease);
         headLean = Vector3.Lerp(headLean, look, ease);
         MoveParts();
-        if (w <= 0f && spineLean.sqrMagnitude < 0.01f && headLean.sqrMagnitude < 0.01f) return;
+        if (w <= 0f && carryWeight <= 0f && spineLean.sqrMagnitude < 0.01f && headLean.sqrMagnitude < 0.01f) return;
 
         Turn(spineLow, spineLean / 3f);
         Turn(spineMid, spineLean / 3f);
         Turn(chest, spineLean / 3f);
         Turn(head, headLean);
-        if (w <= 0f) return;
+        if (w <= 0f && carryWeight <= 0f) return;
         if (move != null && aimPoint is Vector3 thing) // as far as the arm goes, now that the body has leaned over
             target = left.upper.position + Vector3.ClampMagnitude(thing - left.upper.position, 0.56f);
 
@@ -294,8 +309,9 @@ public partial class HandMoves : MonoBehaviour
             tick?.Invoke();
             return;
         }
-        Fade(right, w); // easing out: hold the last pose and let go of it
-        Fade(left, w);
+        if (carried != null) HoldCarried();
+        else Fade(right, w); // easing out: hold the last pose and let go of it
+        if (w > 0f) Fade(left, w);
     }
 
     void Fade(Arm a, float w)

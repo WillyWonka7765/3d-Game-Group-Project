@@ -5,8 +5,8 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// The way out of a raid. Light the flare, stay near the pad while zombies cross the bridge,
-/// then get in the helicopter. Works from outside: no other script has to know about it.
+/// The way out of a raid. Light the flare, stay alive while zombies come for you, then get in the helicopter.
+/// You can go anywhere in the meantime, the clock never stops. Works from outside: no other script has to know about it.
 /// </summary>
 [DefaultExecutionOrder(200)] // after EnemyAI, which changes its own speed
 public class EvacHoldout : MonoBehaviour
@@ -27,18 +27,14 @@ public class EvacHoldout : MonoBehaviour
 
     [Header("Rules")]
     [SerializeField] float holdTime = 45f;
-    [Tooltip("The clock only runs while you are this close to this object.")]
-    [SerializeField] float holdRadius = 12f;
-    [Tooltip("Standing higher than this above the pad pauses the clock.")]
-    [SerializeField] float maxHeight = 1.3f;
-    [Tooltip("Half width and half length of the spot that has to stay clear for the helicopter.")]
+    [Tooltip("Half width and half length of the helicopter. Standing here when it lands moves you aside.")]
     [SerializeField] Vector2 landingSpot = new Vector2(2.6f, 6.5f);
 
     [Header("Zombies")]
     [SerializeField] Wave[] waves;
     [Tooltip("No more appear while this many are alive on the whole map.")]
     [SerializeField] int maxAlive = 16;
-    [Tooltip("If you leave the pad and drag it out, this wave keeps repeating.")]
+    [Tooltip("After the last wave, this one keeps repeating until the helicopter lands.")]
     [SerializeField] Wave extraWave;
     [SerializeField] float extraEvery = 8f;
     [Tooltip("One last rush, sent the moment the helicopter lands.")]
@@ -143,22 +139,12 @@ public class EvacHoldout : MonoBehaviour
 
         if (State == Phase.Landed) return;
 
-        string problem = WhyPaused();
-        if (problem == null) clock += Time.deltaTime;
-        helicopter.Approach(TimeLeft, problem != null);
-        screen.UpdateHold(TimeLeft, problem, helicopter.Visible);
+        clock += Time.deltaTime;
+        helicopter.Approach(TimeLeft);
+        screen.UpdateHold(TimeLeft, helicopter.Visible);
         alarm.pitch = TimeLeft < 10f ? 1.15f : 1f;
 
         if (clock >= holdTime) Land();
-    }
-
-    /// <summary>Null while the clock may run, otherwise what to tell the player.</summary>
-    string WhyPaused()
-    {
-        Vector3 offset = player.position - transform.position;
-        if (new Vector2(offset.x, offset.z).magnitude > holdRadius) return "RETURN TO THE PAD";
-        if (offset.y > maxHeight) return "GET DOWN";
-        return InLandingSpot(player.position) ? "CLEAR THE LANDING SPOT" : null;
     }
 
     bool InLandingSpot(Vector3 position)
@@ -265,7 +251,7 @@ public class EvacHoldout : MonoBehaviour
         foreach (ItemStack s in bag.Slots) if (!s.IsEmpty) items += s.amount;
         // Boarding is the one-way transition to safety, even during the departure cutscene.
         int value = bag.TotalValue();
-        RaidProgress.Deposit(value);
+        HomeSave.BringHome(bag);
         screen.SetResults(items, value, Time.time - startedAt, kills, Mathf.CeilToInt(playerHealth.Current));
 
         StartCoroutine(Leave());
@@ -334,8 +320,6 @@ public class EvacHoldout : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(transform.position, holdRadius);
         if (helicopter == null || helicopter.LandingPoint == null) return;
         Gizmos.color = Color.red;
         Gizmos.matrix = helicopter.LandingPoint.localToWorldMatrix;

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Hold G: take out a grenade, pull the pin and aim. Let go of G to throw it. A short tap throws as soon as it is ready.
+/// With a grenade in the hand (see Hotbar): hold the mouse button to pull the pin and aim, let go to throw it. A short click throws as soon as it is ready.
 /// The fuse burns from the moment the lever flies off, so holding on makes it explode sooner after the throw.
 /// Hold it too long and it goes off in your hand. Each one uses a grenade item from the Inventory.
 /// </summary>
@@ -37,16 +37,19 @@ public class GrenadeThrower : MonoBehaviour
         body = GetComponent<SurvivorAnimator>();
     }
 
-    void OnEnable()  => input.GrenadePressed += Begin;
+    void OnEnable()  => input.GrenadePressed += OnKey;
 
     void OnDisable()
     {
-        input.GrenadePressed -= Begin;
+        input.GrenadePressed -= OnKey;
         if (Armed) Drop();
         Finish();
     }
 
-    void Begin()
+    // Scenes without a hotbar throw straight away
+    void OnKey() { if (Hotbar.Current == null) Begin(); }
+
+    public void Begin()
     {
         if (drawing || Time.time < nextThrowTime || inventory.Count(grenadeItem) == 0) return;
         HandMoves hands = HandMoves.Instance;
@@ -75,7 +78,7 @@ public class GrenadeThrower : MonoBehaviour
             Finish();
             if (TryGetComponent(out Health health)) health.TakeDamage(1000f, transform.position, gameObject); // nobody survives this
         }
-        else if (!input.GrenadeHeld)
+        else if (!input.GrenadeHeld && !input.FireHeld && !input.AimHeld)
         {
             thrown = true;
             HandMoves.Instance.ThrowGrenade(() =>

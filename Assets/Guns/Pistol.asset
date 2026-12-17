@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GunData
   displayName: Pistol
   item: {fileID: 11400000, guid: 8844ce1d267e9934495d19009ec2713f, type: 2}
+  inFreeLoadout: 1
   ammo: {fileID: 11400000, guid: 9a1ec079aed86de4aa78d965b709f6cb, type: 2}
   damage: 32
   fireRate: 3.5

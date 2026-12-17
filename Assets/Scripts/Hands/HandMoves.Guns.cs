@@ -242,7 +242,7 @@ public partial class HandMoves
     public void ChangeGun(int to, Action swap)
     {
         if (move != null) return;
-        bool fromHip = belt.Current == 1, toHip = to == 1, swapped = false;
+        bool fromHip = belt.Current == GunBelt.Pistol, toHip = to == GunBelt.Pistol, swapped = false;
         var m = new Move { name = "Change gun", length = 0.75f };
         Ready(m, 0f);
         AtHolster(m, 0.26f, fromHip);

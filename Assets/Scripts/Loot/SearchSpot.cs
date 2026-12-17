@@ -76,6 +76,8 @@ public class SearchSpot : MonoBehaviour, IInteractable
                 ItemStack s = table.Roll(hidden);
                 if (!s.IsEmpty) hidden.Add(s);
             }
+            ItemStack material = hidden.Count < 4 ? table.RollExtra(hidden) : new ItemStack(); // the loot window shows four
+            if (!material.IsEmpty) hidden.Add(material);
         }
         hidden.Sort((a, b) => a.item.rarity.CompareTo(b.item.rarity)); // the best one comes last
         if (hidden.Count == 0) SetLid(opened = 1f);

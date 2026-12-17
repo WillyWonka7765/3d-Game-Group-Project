@@ -35,10 +35,12 @@ public class ItemStack
 {
     public ItemData item;
     public int amount;
+    /// <summary>In a weapon or equipment slot, so it takes no space in the backpack.</summary>
+    [NonSerialized] public bool worn;
 
     public ItemStack() { }
     public ItemStack(ItemData item, int amount) { this.item = item; this.amount = amount; }
 
     public bool IsEmpty => item == null || amount <= 0;
-    public void Clear() { item = null; amount = 0; }
+    public void Clear() { item = null; amount = 0; worn = false; }
 }

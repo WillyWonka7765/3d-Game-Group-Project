@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/DarkForest_Map.unity
     guid: c49626a32622ee84aa8b238eb451913d
+  - enabled: 1
+    path: Assets/Scenes/SafeHouse.unity
+    guid: b3825c5d5ba817e4faf7c7e3ba44f753
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -57,7 +57,7 @@ public class GameHUD : MonoBehaviour
     public Flashlight Flashlight { get; private set; }
     public ItemUser ItemUser { get; private set; }
     public Transform Player { get; private set; }
-    public string WeaponName => Weapon != null && Weapon.Gun != null ? Weapon.Gun.displayName : weaponName;
+    public string WeaponName => Hotbar.HoldingItem ? Hotbar.Current.NameOf(Hotbar.Current.Selected) : Weapon != null && Weapon.Gun != null ? Weapon.Gun.displayName : weaponName;
 
     ThirdPersonController controller;
     Interactor interactor;
@@ -143,6 +143,17 @@ public class GameHUD : MonoBehaviour
     void UpdateAmmo()
     {
         if (Weapon == null) return;
+        if (Hotbar.HoldingItem) // no ammo, but how many are left
+        {
+            int left = Hotbar.Current.Amount(Hotbar.Current.Selected);
+            ammoText.text = left > 0 ? left.ToString() : "";
+            ammoText.color = normalColor;
+            reserveText.text = "";
+            weaponText.text = WeaponName;
+            weaponText.color = quietColor;
+            shownMag = -1;
+            return;
+        }
 
         int mag = Weapon.AmmoInMag, reserve = Weapon.ReserveAmmo;
         if (mag == shownMag && reserve == shownReserve && Weapon.IsReloading == shownReloading && Weapon.Gun == shownGun) return;
@@ -160,6 +171,7 @@ public class GameHUD : MonoBehaviour
 
     void RefreshSlots()
     {
+        if (Hotbar.Current != null) return; // GunSlots draws them
         int grenades = Inventory.Count(grenadeItem), bandages = 0;
         foreach (ItemStack s in Inventory.Slots)
             if (!s.IsEmpty && s.item.type == ItemType.Medical) bandages += s.amount;

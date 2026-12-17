@@ -33,3 +33,5 @@ MonoBehaviour:
     min: 1
     max: 2
     weight: 10
+  extra: {fileID: 11400000, guid: 4b7e1bf29de275e46aabb83be02c2867, type: 2}
+  extraChance: 0.65

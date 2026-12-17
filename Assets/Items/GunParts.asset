@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea4897a21f6d324480f0f07a4af0aa6, type: 3}
+  m_Name: GunParts
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Gun Parts
+  description: Springs, bolts and a barrel. Enough of these make a whole gun.
+  icon: {fileID: 21300000, guid: 4259fa3b36f33644da58e0378bd975b8, type: 3}
+  type: 5
+  maxStack: 5
+  slotsPerStack: 1
+  value: 40
+  effectAmount: 0
+  worldPrefab: {fileID: 7174015592020308961, guid: c684ede8b79252a49bc17857d7bad560, type: 3}
+  rarity: 2

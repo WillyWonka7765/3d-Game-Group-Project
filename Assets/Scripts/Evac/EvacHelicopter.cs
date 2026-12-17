@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The rescue helicopter: flies in as the evac clock runs down, lands, and takes the player away.
-/// EvacHoldout tells it how much time is left, so it hovers whenever the clock is paused.
+/// EvacHoldout tells it how much time is left.
 /// </summary>
 public class EvacHelicopter : MonoBehaviour
 {
@@ -33,7 +33,6 @@ public class EvacHelicopter : MonoBehaviour
     public Transform LandingPoint => landingPoint;
     public bool Visible => body.activeSelf;
 
-    float bob;
     bool skip;
 
     void Update()
@@ -51,7 +50,7 @@ public class EvacHelicopter : MonoBehaviour
 
     void SetSolid(bool solid) { foreach (Collider c in solidWhenLanded) c.enabled = solid; }
 
-    public void Approach(float timeLeft, bool hovering)
+    public void Approach(float timeLeft)
     {
         if (timeLeft > heardAt) return;
         if (!rotorSound.isPlaying) { rotorSound.volume = 0f; rotorSound.Play(); }
@@ -62,8 +61,7 @@ public class EvacHelicopter : MonoBehaviour
         if (!Visible) body.SetActive(true);
 
         float p = 1f - timeLeft / seenAt;
-        bob = Mathf.MoveTowards(bob, hovering ? 1f : 0f, Time.deltaTime);
-        transform.position = PathPoint(p) + Vector3.up * Mathf.Sin(Time.time * 1.7f) * 0.5f * bob;
+        transform.position = PathPoint(p);
 
         // Face where it is going, then swing round to its parking angle over the pad
         Vector3 ahead = -comesFrom; ahead.y = 0f;

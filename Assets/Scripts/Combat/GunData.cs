@@ -7,6 +7,8 @@ public class GunData : ScriptableObject
     public string displayName = "Gun";
     [Tooltip("The gun itself, as an item. Carry it to be able to use it. Empty = you always have it.")]
     public ItemData item;
+    [Tooltip("Part of the free loadout: you have it without the item when you choose that at the door.")]
+    public bool inFreeLoadout;
     public ItemData ammo;
     public float damage = 25f;
     [Tooltip("Shots per second.")]

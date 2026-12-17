@@ -1,18 +1,18 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
-/// Switches between guns: 1 = the rifle you start with, 2 = pistol, 3 = shotgun. You can use a gun while it is in your backpack.
+/// Switches between guns. Hotbar decides which one. You can use a gun while it is in your backpack, or when it is part of the free loadout.
 /// There is still only one Weapon. This gives it other numbers and shows another model, so the HUD, sounds and animations keep working.
 /// </summary>
 [DefaultExecutionOrder(150)] // after SurvivorAnimator has aimed the body
 public class GunBelt : MonoBehaviour
 {
-    [Tooltip("Keys 2, 3 and so on. The rifle on key 1 uses the numbers on the Weapon component.")]
+    [Tooltip("Pistol, shotgun. The rifle comes first and uses the numbers on the Weapon component.")]
     [SerializeField] GunData[] found;
+    [Tooltip("The rifle as an item. Carry it to be able to use it.")]
+    [SerializeField] ItemData rifleItem;
 
     Weapon weapon;
-    PlayerInputReader input;
     Inventory bag;
     GunData[] guns;
     GameObject[] models;
@@ -22,18 +22,23 @@ public class GunBelt : MonoBehaviour
     Transform muzzle, hand, upperArm, lowerArm, leftHand;
     int current;
 
+    public const int Pistol = 1;
+    public int Count => guns.Length;
     public int Current => current;
+    /// <summary>False when you carry no gun at all.</summary>
+    public bool Armed { get; private set; } = true;
+    public int IndexOf(ItemData item) => System.Array.FindIndex(guns, g => g.item == item);
     public Transform Model => models[current].transform;
     public string NameOf(int i) => guns[i].displayName;
-    /// <summary>Not for the rifle, which has no item.</summary>
-    public Sprite Icon(int i) => found[i - 1].item.icon;
+    public ItemData ItemOf(int i) => guns[i].item;
+    public string AmmoText(int i) => $"{(i == current ? weapon.AmmoInMag : ammo[i])} / {bag.Count(guns[i].ammo)}";
+    public Sprite Icon(int i) => guns[i].item.icon;
 
     void Awake()
     {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         weapon = FindAnyObjectByType<Weapon>();
         if (player == null || weapon == null) { enabled = false; return; }
-        input = player.GetComponent<PlayerInputReader>();
         bag = player.GetComponent<Inventory>();
         bag.Changed += OnBagChanged;
         hand = weapon.transform.parent;
@@ -44,12 +49,13 @@ public class GunBelt : MonoBehaviour
         guns = new GunData[found.Length + 1];
         models = new GameObject[guns.Length];
         ammo = new int[guns.Length];
-        guns[0] = weapon.AsGun("Rifle");
+        guns[0] = GearUpgrades.Upgrade(weapon.AsGun("Rifle"), Gear.Rifle);
+        guns[0].item = rifleItem;
         guns[0].muzzle = muzzle.localPosition;
         models[0] = rifle.gameObject;
         for (int i = 0; i < found.Length; i++)
         {
-            guns[i + 1] = found[i];
+            guns[i + 1] = GearUpgrades.Upgrade(found[i], i == 0 ? Gear.Pistol : Gear.Shotgun);
             models[i + 1] = Instantiate(found[i].model, weapon.transform, false);
             models[i + 1].SetActive(false);
         }
@@ -67,15 +73,7 @@ public class GunBelt : MonoBehaviour
         if (bag != null) bag.Changed -= OnBagChanged;
     }
 
-    public bool Has(int i) => guns[i].item == null || bag.Count(guns[i].item) > 0;
-
-    void Update()
-    {
-        Keyboard kb = Keyboard.current;
-        if (kb == null || !input.GameplayEnabled || !weapon.isActiveAndEnabled) return;
-        for (int i = 0; i < guns.Length; i++)
-            if (kb[Key.Digit1 + i].wasPressedThisFrame) Switch(i);
-    }
+    public bool Has(int i) => guns[i].item == null || guns[i].inFreeLoadout && HomeSave.FreeLoadout || bag.Count(guns[i].item) > 0;
 
     public void Switch(int to)
     {
@@ -83,32 +81,40 @@ public class GunBelt : MonoBehaviour
         if (!Has(to)) { Notice.Show($"You haven't found a {guns[to].displayName.ToLower()} yet."); return; }
         if (HandMoves.Instance != null && HandMoves.Instance.isActiveAndEnabled)
         {
-            if (!HandMoves.Instance.Busy && !weapon.IsReloading) HandMoves.Instance.ChangeGun(to, () => Swap(to));
+            if (!HandMoves.Instance.Busy && !weapon.IsReloading) HandMoves.Instance.ChangeGun(to, () => Take(to));
         }
-        else Swap(to);
+        else Take(to);
     }
 
-    void Swap(int to)
+    /// <summary>Straight away, without the animation.</summary>
+    public void Take(int to)
     {
         ammo[current] = weapon.AmmoInMag;
         models[current].SetActive(false);
         current = to;
         models[current].SetActive(true);
+        Armed = true;
         muzzle.localPosition = guns[current].muzzle;
         weapon.SetGun(guns[current], ammo[current]);
     }
 
-    // Dropped the gun you were holding: back to the rifle
+    // Dropped the gun you were holding
     void OnBagChanged()
     {
-        if (!Has(current)) Swap(0);
+        if (Armed && !Has(current)) Hide();
+    }
+
+    public void Hide()
+    {
+        Armed = false;
+        models[current].SetActive(false);
     }
 
     // The animations hold a rifle. Bend the left arm so the hand reaches this gun instead.
     void LateUpdate()
     {
         Vector3 hold = guns[current].leftHand;
-        if (hold == Vector3.zero || weapon.transform.parent != hand || !weapon.isActiveAndEnabled) return;
+        if (hold == Vector3.zero || !Armed || weapon.transform.parent != hand || !weapon.isActiveAndEnabled) return;
         if (pose != null && !pose.isActiveAndEnabled) return;
         float weight = pose != null ? pose.SupportWeight : body.GetLayerWeight(1);
         if (weight <= 0f) return;

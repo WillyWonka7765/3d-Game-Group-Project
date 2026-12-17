@@ -3,86 +3,100 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Shows which guns you carry and which one is in your hand, on the HUD slots and on the backpack screen.</summary>
+/// <summary>
+/// Draws the Hotbar on the HUD: two guns, the machete and two kinds of equipment. The backpack screen has its own (LoadoutSlot).
+/// It reuses the slots that are already in the GameHUD prefab.
+/// </summary>
 public class GunSlots : MonoBehaviour
 {
     [SerializeField] GunBelt belt;
     [SerializeField] Color inHand = new Color(0.212f, 0.29f, 0.38f, 0.94f), notInHand = new Color(0.133f, 0.188f, 0.247f, 0.88f);
 
-    class Slot { public Image back, icon; public GameObject line; }
+    class Slot { public Image back, icon; public GameObject line; public CanvasGroup group; public TMP_Text count; }
 
     Slot[] slots;
-    Image bagPicture;
-    Sprite rifle;
-    TMP_Text bagOthers;
-    int shown = -1;
+    Hotbar bar;
+    GameHUD hud;
+    GameObject warning;
 
     void Start()
     {
-        GameHUD hud = FindAnyObjectByType<GameHUD>();
-        if (hud == null) { enabled = false; return; }
+        hud = FindAnyObjectByType<GameHUD>();
+        bar = Hotbar.Current;
+        if (hud == null || bar == null) { enabled = false; return; }
         Transform[] all = hud.GetComponentsInChildren<Transform>(true);
-        Transform first = all.FirstOrDefault(t => t.name == "Weapon 1" && t.parent.name == "Quick slots");
-        Transform second = first != null ? first.parent.Find("Weapon 2") : null;
-        Transform bagFirst = all.FirstOrDefault(t => t.name == "Weapon 1" && t.parent.name != "Quick slots");
-        if (second == null) { enabled = false; return; }
+        var row = all.FirstOrDefault(t => t.name == "Quick slots") as RectTransform;
+        if (row == null) { enabled = false; return; }
 
-        Transform third = Instantiate(second, second.parent);
-        third.name = "Weapon 3";
-        // Make room: the row stays centred
-        const float Step = 120f;
-        float from = ((RectTransform)second).anchoredPosition.x;
-        foreach (RectTransform slot in second.parent)
-        {
-            bool after = slot == third || slot.anchoredPosition.x > from + 1f;
-            slot.anchoredPosition += new Vector2(after ? Step / 2f : -Step / 2f, 0f);
-        }
-        third.SetSiblingIndex(second.GetSiblingIndex() + 1);
-        third.Find("Key").GetComponent<TMP_Text>().text = "3";
+        Transform first = row.Find("Weapon 1"), second = row.Find("Weapon 2"), grenades = row.Find("Grenades"), bandages = row.Find("Bandages");
+        Transform melee = Instantiate(second, row);
+        melee.name = "Melee";
+        melee.SetSiblingIndex(second.GetSiblingIndex() + 1);
         GameObject line = first.Find("Selected line").gameObject;
-        slots = new[] { Make(first, "Rifle", line), Make(second, "Empty", line), Make(third, "Empty", line) };
-        rifle = slots[0].icon.sprite;
-        for (int i = 1; i < slots.Length; i++)
+        warning = bandages.Find("Use me warning").gameObject;
+
+        slots = new[]
         {
-            slots[i].icon.sprite = belt.Icon(i);
-            slots[i].icon.preserveAspect = true;
-            slots[i].icon.rectTransform.sizeDelta = new Vector2(84f, 62f);
-        }
-        if (bagFirst == null) return;
-        bagPicture = bagFirst.Find("Rifle").GetComponent<Image>();
-        bagPicture.preserveAspect = true;
-        bagOthers = bagFirst.parent.Find("Weapon 2").Find("Empty").GetComponent<TMP_Text>();
+            Make(first, "Rifle", "1", 0f, 150f, line), Make(second, "Empty", "2", 156f, 150f, line), Make(melee, "Empty", "3", 324f, 112f, line),
+            Make(grenades, "Contents/Picture", "4", 454f, 84f, line), Make(bandages, "Contents/Picture", "5", 544f, 84f, line)
+        };
+        row.sizeDelta = new Vector2(628f, row.sizeDelta.y);
+
+        bar.Changed += Draw;
+        hud.Health.Changed += OnHealth;
+        Draw();
     }
 
-    static Slot Make(Transform t, string icon, GameObject line)
+    void OnDestroy()
     {
+        if (bar != null) bar.Changed -= Draw;
+        if (hud != null && hud.Health != null) hud.Health.Changed -= OnHealth;
+    }
+
+    static Slot Make(Transform t, string icon, string key, float x, float width, GameObject line)
+    {
+        var place = (RectTransform)t;
+        place.anchoredPosition = new Vector2(x, 0f);
+        place.sizeDelta = new Vector2(width, place.sizeDelta.y);
+        t.GetComponentsInChildren<TMP_Text>(true).First(n => n.name == "Key").text = key;
+
         Transform own = t.Find(line.name);
-        if (own == null)
+        if (own == null) own = Instantiate(line, t).transform;
+        ((RectTransform)own).sizeDelta = new Vector2(width - 9f, 3f);
+
+        var image = t.Find(icon).GetComponent<Image>();
+        image.preserveAspect = true;
+        image.color = Color.white;
+        RectTransform r = image.rectTransform;
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+        r.anchoredPosition = new Vector2(width > 100f ? 5f : 0f, 0f);
+        r.sizeDelta = new Vector2(width > 100f ? width - 34f : 54f, 58f);
+        return new Slot
         {
-            own = Instantiate(line, t).transform;
-            var r = (RectTransform)own;
-            r.sizeDelta = new Vector2(((RectTransform)t).sizeDelta.x - 9f, r.sizeDelta.y);
-        }
-        return new Slot { back = t.GetComponent<Image>(), icon = t.Find(icon).GetComponent<Image>(), line = own.gameObject };
+            back = t.GetComponent<Image>(), icon = image, line = own.gameObject,
+            group = t.GetComponentInChildren<CanvasGroup>(true), count = t.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(n => n.name == "Count")
+        };
     }
 
-    void LateUpdate()
-    {
-        int state = belt.Current;
-        for (int i = 0; i < slots.Length; i++) if (belt.Has(i)) state |= 16 << i;
-        if (state == shown) return;
-        shown = state;
+    void OnHealth(float now, float max) => Draw();
 
-        string others = "";
+    void Draw()
+    {
+        int heal = -1;
         for (int i = 0; i < slots.Length; i++)
         {
-            bool held = i == belt.Current, owned = belt.Has(i);
-            slots[i].back.color = held ? inHand : notInHand;
-            slots[i].line.SetActive(held);
-            slots[i].icon.color = new Color(1f, 1f, 1f, owned ? 1f : 0.2f);
-            if (owned && !held) others += (others == "" ? "" : ", ") + belt.NameOf(i);
+            Slot s = slots[i];
+            bool held = i == bar.Selected;
+            s.back.color = held ? inHand : notInHand;
+            s.line.SetActive(held);
+            s.icon.enabled = !bar.IsEmpty(i);
+            if (s.icon.enabled) s.icon.sprite = bar.Icon(i);
+            if (s.group != null) s.group.alpha = bar.IsEmpty(i) ? 0.45f : 1f;
+            if (s.count != null) s.count.text = bar.IsEmpty(i) ? "" : bar.Amount(i).ToString();
+            if (heal < 0 && bar.IsHeal(i)) heal = i;
         }
-        if (bagPicture != null) bagPicture.sprite = belt.Current == 0 ? rifle : belt.Icon(belt.Current);
-        if (bagOthers != null) bagOthers.text = others == "" ? "Empty" : others;
+        bool hurt = heal >= 0 && !hud.Health.IsDead && hud.Health.Current / hud.Health.Max <= 0.3f;
+        warning.SetActive(hurt);
+        if (hurt) warning.transform.SetParent(slots[heal].back.transform, false);
     }
 }
